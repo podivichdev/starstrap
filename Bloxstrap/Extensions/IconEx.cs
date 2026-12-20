@@ -15,22 +15,31 @@ namespace Bloxstrap.Extensions
             icon.Save(stream);
             stream.Seek(0, SeekOrigin.Begin);
 
-            if (handleException)
+            try
             {
-                try
+                IconBitmapDecoder decoder = new(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+
+                BitmapFrame? largestFrame = null;
+                foreach (BitmapFrame frame in decoder.Frames)
                 {
-                    return BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                    if (largestFrame is null || frame.PixelWidth > largestFrame.PixelWidth)
+                        largestFrame = frame;
                 }
-                catch (Exception ex)
-                {
-                    App.Logger.WriteException("IconEx::GetImageSource", ex);
-                    Frontend.ShowMessageBox(string.Format(Strings.Dialog_IconLoadFailed, ex.Message));
-                    return BootstrapperIcon.IconBloxstrap.GetIcon().GetImageSource(false);
-                }
+
+                if (largestFrame is null)
+                    throw new InvalidOperationException("Icon contains no frames.");
+
+                largestFrame.Freeze();
+                return largestFrame;
             }
-            else
+            catch (Exception ex)
             {
-                return BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                if (!handleException)
+                    throw;
+
+                App.Logger.WriteException("IconEx::GetImageSource", ex);
+                Frontend.ShowMessageBox(string.Format(Strings.Dialog_IconLoadFailed, ex.Message));
+                return BootstrapperIcon.IconBloxstrap.GetIcon().GetImageSource(false);
             }
         }
     }
