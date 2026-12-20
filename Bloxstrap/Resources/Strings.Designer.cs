@@ -1819,6 +1819,15 @@ namespace Bloxstrap.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Glass.
+        /// </summary>
+        public static string Enums_Theme_Glass {
+            get {
+                return ResourceManager.GetString("Enums.Theme.Glass", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Light.
         /// </summary>
         public static string Enums_Theme_Light {

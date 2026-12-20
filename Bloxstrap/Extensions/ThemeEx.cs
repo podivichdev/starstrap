@@ -16,5 +16,7 @@ namespace Bloxstrap.Extensions
 
             return Theme.Light;
         }
+
+        public static bool IsDark(this Theme theme) => theme.GetFinal() is Theme.Dark or Theme.Glass;
     }
 }

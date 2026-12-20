@@ -359,6 +359,9 @@ Caso contrário, por favor reporte esta exceção através de uma [issue no GitH
   <data name="Enums.Theme.Dark" xml:space="preserve">
     <value>Escuro</value>
   </data>
+  <data name="Enums.Theme.Glass" xml:space="preserve">
+    <value>Vidro</value>
+  </data>
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Claro</value>
   </data>

@@ -6,14 +6,23 @@ using Wpf.Ui.Controls;
 using Wpf.Ui.Mvvm.Contracts;
 using Wpf.Ui.Mvvm.Services;
 
+using Bloxstrap.UI.Utility;
+
 namespace Bloxstrap.UI.Elements.Base
 {
     public abstract class WpfUiWindow : UiWindow
     {
         private readonly IThemeService _themeService = new ThemeService();
+        private bool _useGlass;
+        private bool _glassApplied;
 
         public WpfUiWindow()
         {
+            // Layered windows are required for the acrylic backdrop on Windows 10.
+            // The regular themes still paint an opaque background over it.
+            WindowStyle = WindowStyle.None;
+            AllowsTransparency = true;
+
             ApplyTheme();
         }
 
@@ -21,17 +30,38 @@ namespace Bloxstrap.UI.Elements.Base
         {
             const int customThemeIndex = 2; // index for CustomTheme merged dictionary
 
-            _themeService.SetTheme(App.Settings.Prop.Theme.GetFinal() == Enums.Theme.Dark ? ThemeType.Dark : ThemeType.Light);
+            var theme = App.Settings.Prop.Theme.GetFinal();
+
+            _themeService.SetTheme(theme.IsDark() ? ThemeType.Dark : ThemeType.Light);
             _themeService.SetSystemAccent();
 
             // there doesn't seem to be a way to query the name for merged dictionaries
-            var dict = new ResourceDictionary { Source = new Uri($"pack://application:,,,/UI/Style/{Enum.GetName(App.Settings.Prop.Theme.GetFinal())}.xaml") };
+            var dict = new ResourceDictionary { Source = new Uri($"pack://application:,,,/UI/Style/{Enum.GetName(theme)}.xaml") };
             Application.Current.Resources.MergedDictionaries[customThemeIndex] = dict;
+
+            _useGlass = theme == Enums.Theme.Glass;
+
+            if (new WindowInteropHelper(this).Handle != IntPtr.Zero)
+                UpdateBackdrop();
 
 #if QA_BUILD
             this.BorderBrush = System.Windows.Media.Brushes.Red;
             this.BorderThickness = new Thickness(4);
 #endif
+        }
+
+        private void UpdateBackdrop()
+        {
+            if (_useGlass)
+            {
+                GlassBackdrop.Apply(this);
+                _glassApplied = true;
+            }
+            else if (_glassApplied)
+            {
+                GlassBackdrop.Remove(this);
+                _glassApplied = false;
+            }
         }
 
         protected override void OnSourceInitialized(EventArgs e)
@@ -43,6 +73,8 @@ namespace Bloxstrap.UI.Elements.Base
             }
 
             base.OnSourceInitialized(e);
+
+            UpdateBackdrop();
         }
 
         protected void Hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)

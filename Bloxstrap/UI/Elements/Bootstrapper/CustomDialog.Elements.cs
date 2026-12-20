@@ -382,7 +382,7 @@ namespace Bloxstrap.UI.Elements.Bootstrapper
             if (theme == Theme.Default)
                 theme = App.Settings.Prop.Theme;
 
-            var wpfUiTheme = theme.GetFinal() == Theme.Dark ? Wpf.Ui.Appearance.ThemeType.Dark : Wpf.Ui.Appearance.ThemeType.Light;
+            var wpfUiTheme = theme.GetFinal().IsDark() ? Wpf.Ui.Appearance.ThemeType.Dark : Wpf.Ui.Appearance.ThemeType.Light;
 
             dialog.Resources.MergedDictionaries.Clear();
             dialog.Resources.MergedDictionaries.Add(new ThemesDictionary() { Theme = wpfUiTheme });

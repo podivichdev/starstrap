@@ -359,6 +359,9 @@ If it's not, then please report this exception through a [GitHub issue]({1}) alo
   <data name="Enums.Theme.Dark" xml:space="preserve">
     <value>Dark</value>
   </data>
+  <data name="Enums.Theme.Glass" xml:space="preserve">
+    <value>Glass</value>
+  </data>
   <data name="Enums.Theme.Light" xml:space="preserve">
     <value>Light</value>
   </data>
