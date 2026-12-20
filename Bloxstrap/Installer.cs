@@ -34,6 +34,31 @@ namespace Bloxstrap
 
         public string InstallLocationError { get; set; } = "";
 
+        public static void WriteUninstallKey()
+        {
+            using var uninstallKey = Registry.CurrentUser.CreateSubKey(App.UninstallKey);
+
+            uninstallKey.SetValueSafe("DisplayIcon", $"{Paths.Application},0");
+            uninstallKey.SetValueSafe("DisplayName", App.ProjectName);
+            uninstallKey.SetValueSafe("DisplayVersion", App.Version);
+
+            if (uninstallKey.GetValue("InstallDate") is null)
+                uninstallKey.SetValueSafe("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
+
+            uninstallKey.SetValueSafe("InstallLocation", Paths.Base);
+            uninstallKey.SetValueSafe("NoRepair", 1);
+            uninstallKey.SetValueSafe("Publisher", App.ProjectOwner);
+            uninstallKey.SetValueSafe("ModifyPath", $"\"{Paths.Application}\" -settings");
+            uninstallKey.SetValueSafe("QuietUninstallString", $"\"{Paths.Application}\" -uninstall -quiet");
+            uninstallKey.SetValueSafe("UninstallString", $"\"{Paths.Application}\" -uninstall");
+        }
+
+        public static void CreateShortcuts()
+        {
+            Shortcut.Create(Paths.Application, "", DesktopShortcut);
+            Shortcut.Create(Paths.Application, "", StartMenuShortcut);
+        }
+
         public void DoInstall()
         {
             const string LOG_IDENT = "Installer::DoInstall";
@@ -63,23 +88,7 @@ namespace Bloxstrap
                 }
             }
 
-            using (var uninstallKey = Registry.CurrentUser.CreateSubKey(App.UninstallKey))
-            {
-                uninstallKey.SetValueSafe("DisplayIcon", $"{Paths.Application},0");
-                uninstallKey.SetValueSafe("DisplayName", App.ProjectName);
-
-                uninstallKey.SetValueSafe("DisplayVersion", App.Version);
-
-                if (uninstallKey.GetValue("InstallDate") is null)
-                    uninstallKey.SetValueSafe("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
-
-                uninstallKey.SetValueSafe("InstallLocation", Paths.Base);
-                uninstallKey.SetValueSafe("NoRepair", 1);
-                uninstallKey.SetValueSafe("Publisher", App.ProjectOwner);
-                uninstallKey.SetValueSafe("ModifyPath", $"\"{Paths.Application}\" -settings");
-                uninstallKey.SetValueSafe("QuietUninstallString", $"\"{Paths.Application}\" -uninstall -quiet");
-                uninstallKey.SetValueSafe("UninstallString", $"\"{Paths.Application}\" -uninstall");
-            }
+            WriteUninstallKey();
 
             // only register player, for the scenario where the user installs bloxstrap, closes it,
             // and then launches from the website expecting it to work
@@ -585,49 +594,6 @@ namespace Bloxstrap
                     App.FastFlags.SetValue("FFlagDebugGraphicsPreferD3D11FL10", null);
                 }
 
-                if (Utilities.CompareVersions(existingVer, "2.12.0") == VersionComparison.LessThan)
-                {
-                    // v2.12.0 --- the rename from Bloxstrap to Corestrap (oh man)
-
-                    // do an effective re-install; create new shortcuts and update the reg key
-                    var installer = new Installer();
-                    installer.InstallLocation = Paths.Base;
-                    installer.IsImplicitInstall = true;
-                    installer.DoInstall();
-
-                    if (App.Settings.Prop.BootstrapperTitle == "Bloxstrap")
-                        App.Settings.Prop.BootstrapperTitle = App.ProjectName;
-
-                    // clean up old version remnants that'll get left behind with the old name
-                    var paths = new List<string>()
-                    {
-                        Paths.Application,
-                        DesktopShortcut,
-                        StartMenuShortcut
-                    };
-
-                    foreach (string path in paths)
-                    {
-                        string filename = Path.GetFileName(path);
-                        string oldFilename = filename.Replace(App.ProjectName, "Bloxstrap");
-
-                        string oldPath = path.Replace(filename, oldFilename);
-
-                        try
-                        {
-                            File.Delete(oldPath);
-                        }
-                        catch
-                        {
-                        }
-                    }
-
-                    // TODO: translation?
-                    Frontend.ShowMessageBox(
-                        $"As of November 28th 2026, Bloxstrap has been renamed to Corestrap. Read [the news]({StaticContent.WebsiteBase}/newsletter/2026-11-28-bloxstrap-is-now-corestrap) to learn more about the change.",
-                        MessageBoxImage.Information);
-                }
-
                 App.Settings.Save();
                 App.FastFlags.Save();
                 App.State.Save();
@@ -669,7 +635,7 @@ namespace Bloxstrap
                     }
 
                     // TODO: this is obsolete now
-                    Utilities.ShellExecute($"https://github.com/{App.ProjectRepository}/wiki/Release-notes-for-Corestrap-v{releaseNoteVersion}");
+                    Utilities.ShellExecute($"https://github.com/{App.ProjectRepository}/wiki/Release-notes-for-Starstrap-v{releaseNoteVersion}");
                 }
 #pragma warning restore CS0162 // Unreachable code detected
             }

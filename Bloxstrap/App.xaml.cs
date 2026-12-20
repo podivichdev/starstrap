@@ -15,19 +15,17 @@ namespace Bloxstrap
     {
         // TODO: move the rest of these to StaticContent.cs at some point
 #if QA_BUILD
-        public const string ProjectName = "Corestrap-QA";
+        public const string ProjectName = "Starstrap-QA";
 #else
-        public const string ProjectName = "Corestrap";
+        public const string ProjectName = "Starstrap";
 #endif
         public const string ProjectOwner = "Selvoxel Software";
-        public const string ProjectRepository = "selvoxel/corestrap";
+        public const string ProjectRepository = "podivichdev/starstrap";
 
         public const string RobloxPlayerAppName = "RobloxPlayerBeta";
         public const string RobloxStudioAppName = "RobloxStudioBeta";
 
-        // simple shorthand for extremely frequently used and long string - this goes under HKCU
-        // old subkey name is kept for compatibility purposes
-        public const string UninstallKey = $@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Bloxstrap";
+        public const string UninstallKey = $@"Software\Microsoft\Windows\CurrentVersion\Uninstall\Starstrap";
 
         public static LaunchSettings LaunchSettings { get; private set; } = null!;
 
@@ -359,7 +357,7 @@ namespace Bloxstrap
                 
                 // v2.12.0 --- this is immensely dumb and i'm sorry
                 // the auto updater will expect the old version to already be present at the path
-                // but the old version is at Bloxstrap.exe and the new version will look for Corestrap.exe
+                // but the old version is at Bloxstrap.exe and the new version will look for Starstrap.exe
                 // so we need to trick it by coping the old version over
                 if (File.Exists(Paths.ApplicationOld) && !File.Exists(Paths.Application))
                     File.Copy(Paths.ApplicationOld, Paths.Application);
