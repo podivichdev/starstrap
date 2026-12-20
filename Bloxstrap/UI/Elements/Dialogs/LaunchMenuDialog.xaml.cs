@@ -25,7 +25,7 @@ namespace Bloxstrap.UI.Elements.Dialogs
     {
         public NextAction CloseAction = NextAction.Terminate;
 
-        private LaunchMenuViewModel ViewModel = new(App.Settings.Prop.ShowNewsfeed);
+        private LaunchMenuViewModel ViewModel = new();
 
         public LaunchMenuDialog()
         {
@@ -35,10 +35,9 @@ namespace Bloxstrap.UI.Elements.Dialogs
                 Close();
             };
 
-            if (App.Settings.Prop.ShowNewsfeed)
-                LoadNews();
-
             DataContext = ViewModel;
+
+            LoadChangelog();
 
             InitializeComponent();
 
@@ -50,26 +49,19 @@ namespace Bloxstrap.UI.Elements.Dialogs
             Logo.Source = new BitmapImage(new Uri($"pack://application:,,,/Resources/{logoFilename}"));
         }
 
-        public async void LoadNews()
+        private async void LoadChangelog()
         {
             try
             {
-                var reader = new FeedReader();
-                var rssItems = await reader.RetrieveFeedAsync(StaticContent.NewsfeedURL);
-                var items = rssItems.Select(x => new NewsItem(x)).ToList();
-
-                if (items.Any())
-                    items[0].ThumbnailExpanded = true;
-
-                ViewModel.Newsfeed = items;
-                ViewModel.RaiseNewsLoaded();
+                ViewModel.SetChangelog(await Resource.GetString("Changelog.txt"));
             }
             catch (Exception ex)
             {
-                App.Logger.WriteLine("LaunchMenuDialog::LoadNews", "Failed to fetch news");
-                App.Logger.WriteException("LaunchMenuDialog::LoadNews", ex);
+                App.Logger.WriteLine("LaunchMenuDialog::LoadChangelog", "Failed to read changelog");
+                App.Logger.WriteException("LaunchMenuDialog::LoadChangelog", ex);
             }
         }
+
     }
 }
 

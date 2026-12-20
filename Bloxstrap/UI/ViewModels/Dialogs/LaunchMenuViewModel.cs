@@ -8,44 +8,55 @@ namespace Bloxstrap.UI.ViewModels.Installer
 {
     internal class LaunchMenuViewModel : NotifyPropertyChangedViewModel
     {
-        public int MaxNews => 2;
+        private List<ChangelogEntry> _changelog = new();
 
-        public Visibility NewsPanelVisible { get; set; }
-
-        public Visibility NewsVisible { get; set; } = Visibility.Hidden;
-
-        public List<NewsItem> _newsfeed { get; set; } = new();
+        public List<ChangelogEntry> Changelog
+        {
+            get => _changelog;
+            set
+            {
+                _changelog = value;
+                OnPropertyChanged(nameof(Changelog));
+            }
+        }
 
         public event EventHandler<NextAction>? CloseWindowRequest;
 
         public string Version => string.Format(Strings.Menu_About_Version, App.Version);
 
-        public List<NewsItem> Newsfeed
+        public void SetChangelog(string text)
         {
-            get => _newsfeed;
-            set => _newsfeed = value.Take(MaxNews).ToList();
-        }
+            var entries = new List<ChangelogEntry>();
+            ChangelogEntry? current = null;
 
-        public LaunchMenuViewModel(bool newsfeedVisible)
-        {
-            NewsPanelVisible = newsfeedVisible ? Visibility.Visible : Visibility.Collapsed;
-        }
+            foreach (string rawLine in text.Split(new[] { "\r\n", "\n", "\r" }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string line = rawLine.Trim();
 
-        public void RaiseNewsLoaded()
-        {
-            OnPropertyChanged(nameof(Newsfeed));
-            ShowNews();
-        }
+                if (String.IsNullOrEmpty(line))
+                    continue;
 
-        private async void ShowNews()
-        {
-            // this is pretty gross
-            // essentially when WPF loads an image it likes to render
-            // it supermassively for a split second so we have this brief
-            // delay + fade in to try and mitigate that from visibly showing
-            await Task.Delay(250);
-            NewsVisible = Visibility.Visible;
-            OnPropertyChanged(nameof(NewsVisible));
+                if (line.StartsWith("-") || line.StartsWith("*") || line.StartsWith("•"))
+                {
+                    if (current is null)
+                    {
+                        current = new ChangelogEntry { Version = $"v{App.Version}" };
+                        entries.Add(current);
+                    }
+
+                    string change = line[1..].Trim();
+
+                    if (!String.IsNullOrEmpty(change))
+                        current.Changes.Add(change);
+                }
+                else
+                {
+                    current = new ChangelogEntry { Version = line.TrimStart('#').Trim() };
+                    entries.Add(current);
+                }
+            }
+
+            Changelog = entries;
         }
 
         public ICommand LaunchSettingsCommand => new RelayCommand(() => CloseWindowRequest?.Invoke(this, NextAction.LaunchSettings));
@@ -59,7 +70,5 @@ namespace Bloxstrap.UI.ViewModels.Installer
         public ICommand LaunchGroupCommand => new RelayCommand(() => Utilities.ShellExecute(StaticContent.RobloxGroupURL));
 
         public ICommand LaunchHelpCommand => new RelayCommand(() => Utilities.ShellExecute(StaticContent.HelpURL));
-
-        public ICommand LaunchNewsCommand => new RelayCommand(() => Utilities.ShellExecute(StaticContent.NewsURL));
     }
 }

@@ -28,12 +28,6 @@ namespace Bloxstrap.UI.ViewModels.Settings
             set => App.Settings.Prop.WebEnvironment = value;
         }
 
-        public bool NewsfeedEnabled
-        {
-            get => App.Settings.Prop.ShowNewsfeed;
-            set => App.Settings.Prop.ShowNewsfeed = value;
-        }
-
         public Visibility WebEnvironmentVisibility => App.Settings.Prop.DeveloperMode ? Visibility.Visible : Visibility.Collapsed;
 
         public bool ShouldExportConfig { get; set; } = true;
@@ -48,7 +42,7 @@ namespace Bloxstrap.UI.ViewModels.Settings
 
             var dialog = new SaveFileDialog 
             { 
-                FileName = $"corestrap-export-{timestamp}.zip",
+                FileName = $"starstrap-export-{timestamp}.zip",
                 Filter = $"{Strings.FileTypes_ZipArchive}|*.zip" 
             };
 
