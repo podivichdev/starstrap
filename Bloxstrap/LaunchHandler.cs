@@ -163,7 +163,11 @@ namespace Bloxstrap
                 return;
             }
 
-            Installer.DoUninstall(keepData);
+            if (!Installer.DoUninstall(keepData))
+            {
+                App.Terminate(ErrorCode.ERROR_CANCELLED);
+                return;
+            }
 
             Frontend.ShowMessageBox(Strings.Bootstrapper_SuccessfullyUninstalled, MessageBoxImage.Information);
 

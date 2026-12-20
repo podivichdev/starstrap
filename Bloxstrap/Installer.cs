@@ -202,7 +202,7 @@ namespace Bloxstrap
             return String.IsNullOrEmpty(InstallLocationError);
         }
 
-        public static void DoUninstall(bool keepData)
+        public static bool DoUninstall(bool keepData)
         {
             const string LOG_IDENT = "Installer::DoUninstall";
 
@@ -225,10 +225,7 @@ namespace Bloxstrap
                 );
 
                 if (result != MessageBoxResult.OK)
-                {
-                    App.Terminate(ErrorCode.ERROR_CANCELLED);
-                    return;
-                }
+                    return false;
 
                 try
                 {
@@ -293,35 +290,87 @@ namespace Bloxstrap
             {
                 () =>
                 {
+                    if (!Directory.Exists(Paths.Desktop))
+                        return;
+
                     foreach (var file in Directory.GetFiles(Paths.Desktop).Where(x => x.EndsWith("lnk")))
                     {
-                        var shortcut = ShellLink.Shortcut.ReadFromFile(file);
+                        try
+                        {
+                            var shortcut = ShellLink.Shortcut.ReadFromFile(file);
 
-                        if (shortcut.ExtraData.EnvironmentVariableDataBlock?.TargetUnicode == Paths.Application)
-                            File.Delete(file);
+                            if (shortcut.ExtraData.EnvironmentVariableDataBlock?.TargetUnicode == Paths.Application)
+                                File.Delete(file);
+                        }
+                        catch (Exception ex)
+                        {
+                            App.Logger.WriteException(LOG_IDENT, ex);
+                        }
                     }
                 },
 
-                () => File.Delete(StartMenuShortcut),
+                () =>
+                {
+                    if (File.Exists(StartMenuShortcut))
+                        File.Delete(StartMenuShortcut);
+                },
 
-                () => Directory.Delete(Paths.Versions, true),
-                () => Directory.Delete(Paths.Downloads, true),
+                () =>
+                {
+                    if (Directory.Exists(Paths.Versions))
+                        Directory.Delete(Paths.Versions, true);
+                },
 
-                () => File.Delete(App.State.FileLocation)
+                () =>
+                {
+                    if (Directory.Exists(Paths.Downloads))
+                        Directory.Delete(Paths.Downloads, true);
+                },
+
+                () =>
+                {
+                    if (File.Exists(App.State.FileLocation))
+                        File.Delete(App.State.FileLocation);
+                }
             };
 
             if (!keepData)
             {
                 cleanupSequence.AddRange(new List<Action>
                 {
-                    () => Directory.Delete(Paths.Modifications, true),
-                    () => Directory.Delete(Paths.Logs, true),
+                    () =>
+                    {
+                        if (Directory.Exists(Paths.Modifications))
+                            Directory.Delete(Paths.Modifications, true);
+                    },
 
-                    () => File.Delete(App.Settings.FileLocation)
+                    () =>
+                    {
+                        if (Directory.Exists(Paths.Logs))
+                            Directory.Delete(Paths.Logs, true);
+                    },
+
+                    () =>
+                    {
+                        if (Directory.Exists(Paths.Integrations))
+                            Directory.Delete(Paths.Integrations, true);
+                    },
+
+                    () =>
+                    {
+                        if (Directory.Exists(Paths.CustomThemes))
+                            Directory.Delete(Paths.CustomThemes, true);
+                    },
+
+                    () =>
+                    {
+                        if (File.Exists(App.Settings.FileLocation))
+                            File.Delete(App.Settings.FileLocation);
+                    }
                 });
             }
 
-            bool deleteFolder = Directory.GetFiles(Paths.Base).Length <= 3;
+            bool deleteFolder = !keepData || Directory.GetFiles(Paths.Base).Length <= 3;
 
             if (deleteFolder)
                 cleanupSequence.Add(() => Directory.Delete(Paths.Base, true));
@@ -344,27 +393,74 @@ namespace Bloxstrap
                 }
             }
 
-            if (Directory.Exists(Paths.Base))
+            if (!keepData)
             {
-                // this is definitely one of the workaround hacks of all time
-
-                string deleteCommand;
-
+                SchedulePathDeletionAfterExit(
+                    Paths.Base,
+                    Path.Combine(Paths.LocalAppData, App.ProjectName),
+                    Paths.Temp
+                );
+            }
+            else if (Directory.Exists(Paths.Base))
+            {
                 if (deleteFolder)
-                    deleteCommand = $"del /Q \"{Paths.Base}\\*\" && rmdir \"{Paths.Base}\"";
+                    SchedulePathDeletionAfterExit(Paths.Base);
                 else
-                    deleteCommand = $"del /Q \"{Paths.Application}\"";
-
-                Process.Start(new ProcessStartInfo()
-                {
-                    FileName = "cmd.exe",
-                    Arguments = $"/c timeout 5 && {deleteCommand}",
-                    UseShellExecute = true,
-                    WindowStyle = ProcessWindowStyle.Hidden
-                });
+                    SchedulePathDeletionAfterExit(Paths.Application);
             }
 
             App.SendStat("installAction", "uninstall");
+
+            return true;
+        }
+
+        private static void SchedulePathDeletionAfterExit(params string[] paths)
+        {
+            const string LOG_IDENT = "Installer::SchedulePathDeletionAfterExit";
+
+            try
+            {
+                var existingPaths = paths
+                    .Where(x => !String.IsNullOrEmpty(x) && (File.Exists(x) || Directory.Exists(x)))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                if (!existingPaths.Any())
+                    return;
+
+                var commands = new List<string>
+                {
+                    $"Wait-Process -Id {Environment.ProcessId} -ErrorAction SilentlyContinue"
+                };
+
+                foreach (string path in existingPaths)
+                {
+                    string escapedPath = path.Replace("'", "''");
+                    string recurse = Directory.Exists(path) ? " -Recurse" : "";
+                    commands.Add($"Remove-Item -LiteralPath '{escapedPath}'{recurse} -Force -ErrorAction SilentlyContinue");
+                }
+
+                string encodedCommand = Convert.ToBase64String(Encoding.Unicode.GetBytes(String.Join("; ", commands)));
+
+                string powershellPath = Path.Combine(Paths.System, "WindowsPowerShell", "v1.0", "powershell.exe");
+                if (!File.Exists(powershellPath))
+                    powershellPath = "powershell.exe";
+
+                Process.Start(new ProcessStartInfo()
+                {
+                    FileName = powershellPath,
+                    Arguments = $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand {encodedCommand}",
+                    WorkingDirectory = Path.GetTempPath(),
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WindowStyle = ProcessWindowStyle.Hidden
+                });
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, "Failed to schedule file cleanup");
+                App.Logger.WriteException(LOG_IDENT, ex);
+            }
         }
 
         public static void HandleUpgrade()

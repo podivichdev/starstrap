@@ -36,6 +36,32 @@ namespace Bloxstrap.UI.ViewModels.Settings
 
         public ICommand ExportDataCommand => new RelayCommand(ExportData);
 
+        public ICommand UninstallCommand => new RelayCommand(Uninstall);
+
+        private void Uninstall()
+        {
+            const string LOG_IDENT = "BloxstrapViewModel::Uninstall";
+
+            var result = Frontend.ShowMessageBox(
+                Strings.Menu_Bloxstrap_Uninstall_Confirm,
+                MessageBoxImage.Warning,
+                MessageBoxButton.YesNo,
+                MessageBoxResult.No
+            );
+
+            if (result != MessageBoxResult.Yes)
+                return;
+
+            App.Logger.WriteLine(LOG_IDENT, "User requested a full uninstall");
+
+            if (!global::Bloxstrap.Installer.DoUninstall(false))
+                return;
+
+            Frontend.ShowMessageBox(Strings.Bootstrapper_SuccessfullyUninstalled, MessageBoxImage.Information);
+
+            App.Terminate();
+        }
+
         private void ExportData()
         {
             string timestamp = DateTime.UtcNow.ToString("yyyyMMdd'T'HHmmss'Z'");

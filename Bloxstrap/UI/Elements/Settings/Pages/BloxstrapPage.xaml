@@ -74,5 +74,11 @@
                 <CheckBox Grid.Column="1" Name="ShouldExportLogs" Content="{x:Static resources:Strings.Menu_Bloxstrap_ExportData_ExportLogs}" IsChecked="{Binding ShouldExportLogs}" />
             </Grid>
         </ui:CardExpander>
+
+        <controls:OptionControl
+            Header="{x:Static resources:Strings.Menu_Bloxstrap_Uninstall_Title}"
+            Description="{x:Static resources:Strings.Menu_Bloxstrap_Uninstall_Description}">
+            <ui:Button MinWidth="100" Icon="Delete28" Content="{x:Static resources:Strings.Uninstaller_Uninstall}" Appearance="Danger" Command="{Binding UninstallCommand}" />
+        </controls:OptionControl>
     </StackPanel>
 </ui:UiPage>

@@ -3580,6 +3580,33 @@ namespace Bloxstrap.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Uninstall Starstrap.
+        /// </summary>
+        public static string Menu_Bloxstrap_Uninstall_Title {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.Uninstall.Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove Starstrap and all of its files, including the entire `%LOCALAPPDATA%\Starstrap` folder..
+        /// </summary>
+        public static string Menu_Bloxstrap_Uninstall_Description {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.Uninstall.Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Are you sure you want to uninstall Starstrap? This will remove all Starstrap files and delete the entire %LOCALAPPDATA%\Starstrap folder. This action cannot be undone..
+        /// </summary>
+        public static string Menu_Bloxstrap_Uninstall_Confirm {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.Uninstall.Confirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to They&apos;ll be kept where Starstrap was installed, and will automatically be restored on a reinstall..
         /// </summary>
         public static string Uninstaller_KeepData_Description {
