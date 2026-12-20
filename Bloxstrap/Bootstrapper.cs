@@ -336,7 +336,11 @@ namespace Bloxstrap
                 return match.Groups[1].Value.ToLowerInvariant();
             }
 
-            if (_launchMode != LaunchMode.Unknown)
+            if (App.Settings.Prop.UseProductionChannel)
+            {
+                App.Logger.WriteLine(LOG_IDENT, "Skipping registry check, production channel enforced");
+            }
+            else if (_launchMode != LaunchMode.Unknown)
             {
                 using RegistryKey key = GetChannelRegistryKey();
                 if (key.GetValue("www.roblox.com") is string value && !String.IsNullOrEmpty(value))
@@ -387,7 +391,17 @@ namespace Bloxstrap
 
         private void UpdateChannelRegistry()
         {
+            const string LOG_IDENT = "Bootstrapper::UpdateChannelRegistry";
+
             using RegistryKey key = Registry.CurrentUser.CreateSubKey($"SOFTWARE\\ROBLOX Corporation\\Environments\\{AppData.RegistryName}\\Channel");
+
+            if (App.Settings.Prop.UseProductionChannel)
+            {
+                App.Logger.WriteLine(LOG_IDENT, $"Deleting www.roblox.com channel override ({AppData.RegistryName})");
+                key.DeleteValue("www.roblox.com", false);
+                return;
+            }
+
             key.SetValueSafe("www.roblox.com", Deployment.IsDefaultChannel ? "" : Deployment.Channel);
         }
 
@@ -770,7 +784,7 @@ namespace Bloxstrap
             // i don't like this, but there isn't much better way of doing it /shrug
             if (Process.GetProcessesByName(App.ProjectName).Length > 1)
             {
-                App.Logger.WriteLine(LOG_IDENT, $"More than one Corestrap instance running, aborting update check");
+                App.Logger.WriteLine(LOG_IDENT, $"More than one Starstrap instance running, aborting update check");
                 return false;
             }
 
@@ -804,7 +818,7 @@ namespace Bloxstrap
             try
             {
 #if DEBUG_UPDATER
-                string downloadLocation = Path.Combine(Paths.TempUpdates, "Bloxstrap.exe");
+                string downloadLocation = Path.Combine(Paths.TempUpdates, "Starstrap.exe");
 
                 Directory.CreateDirectory(Paths.TempUpdates);
 

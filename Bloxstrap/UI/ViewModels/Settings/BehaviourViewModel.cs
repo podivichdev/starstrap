@@ -2,6 +2,12 @@
 {
     public class BehaviourViewModel : NotifyPropertyChangedViewModel
     {
+        public bool UseProductionChannel
+        {
+            get => App.Settings.Prop.UseProductionChannel;
+            set => App.Settings.Prop.UseProductionChannel = value;
+        }
+
         public bool ConfirmLaunches
         {
             get => App.Settings.Prop.ConfirmLaunches;
