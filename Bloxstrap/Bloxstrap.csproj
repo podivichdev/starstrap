@@ -26,6 +26,7 @@
     <Resource Include="Resources\MessageBox\Information.png" />
     <Resource Include="Resources\MessageBox\Question.png" />
     <Resource Include="Resources\MessageBox\Warning.png" />
+    <Resource Include="Resources\AppIcon.png" />
     <Resource Include="Resources\RobloxPlayer.png" />
     <Resource Include="Resources\RobloxStudio.png" />
     <Resource Include="Resources\WordmarkDark.png" />

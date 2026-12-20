@@ -1,4 +1,4 @@
 v1.0.0
-- versão inicial do starstrap
-- usa sempre o canal de produção do roblox
-- dados salvos em %localappdata%\starstrap
+- initial release of starstrap
+- always uses the roblox production channel
+- data saved in %localappdata%\starstrap
