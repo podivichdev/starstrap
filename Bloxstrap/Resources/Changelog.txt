@@ -1,4 +1,9 @@
 v1.0.1
+- merged the launch menu and settings into a single window with Home and Settings tabs at the top
+- redesigned the Home screen for the larger window with launch cards and changelog panel
+- main menu version links to the GitHub releases page
+- restyled the Launch buttons with a rounded dark translucent style
+- larger default window size (1200x720)
 - added Glass theme (Transparente in Portuguese) with blurred background
 - fixed slow window dragging and duplicated cursor with Glass theme
 - fixed opaque dark band on dialog footers with Glass theme

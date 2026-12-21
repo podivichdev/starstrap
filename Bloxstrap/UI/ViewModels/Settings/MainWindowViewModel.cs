@@ -1,12 +1,15 @@
 ﻿using System.Windows;
 using System.Windows.Input;
 using Bloxstrap.UI.Elements.About;
+using Bloxstrap.UI.ViewModels.Installer;
 using CommunityToolkit.Mvvm.Input;
 
 namespace Bloxstrap.UI.ViewModels.Settings
 {
     public class MainWindowViewModel : NotifyPropertyChangedViewModel
     {
+        public LaunchMenuViewModel LaunchMenu { get; } = new();
+
         public ICommand OpenAboutCommand => new RelayCommand(OpenAbout);
         
         public ICommand SaveSettingsCommand => new RelayCommand(SaveSettings);

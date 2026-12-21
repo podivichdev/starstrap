@@ -1,14 +1,24 @@
 ﻿using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 
-using Bloxstrap.UI.Elements.About;
-using System.Windows;
-
 namespace Bloxstrap.UI.ViewModels.Installer
 {
-    internal class LaunchMenuViewModel : NotifyPropertyChangedViewModel
+    public class LaunchMenuViewModel : NotifyPropertyChangedViewModel
     {
         private List<ChangelogEntry> _changelog = new();
+
+        public async Task LoadChangelogAsync()
+        {
+            try
+            {
+                SetChangelog(await Resource.GetString("Changelog.txt"));
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine("LaunchMenuViewModel::LoadChangelog", "Failed to read changelog");
+                App.Logger.WriteException("LaunchMenuViewModel::LoadChangelog", ex);
+            }
+        }
 
         public List<ChangelogEntry> Changelog
         {
@@ -22,7 +32,7 @@ namespace Bloxstrap.UI.ViewModels.Installer
 
         public event EventHandler<NextAction>? CloseWindowRequest;
 
-        public string Version => string.Format(Strings.Menu_About_Version, App.Version);
+        public string Version => $"v{App.Version}";
 
         public void SetChangelog(string text)
         {
@@ -65,10 +75,8 @@ namespace Bloxstrap.UI.ViewModels.Installer
 
         public ICommand LaunchRobloxStudioCommand => new RelayCommand(() => CloseWindowRequest?.Invoke(this, NextAction.LaunchRobloxStudio));
 
-        public ICommand LaunchAboutCommand => new RelayCommand(() => new MainWindow().ShowDialog());
+        public ICommand LaunchHelpCommand => new RelayCommand(() => Utilities.ShellExecute($"https://github.com/{App.ProjectRepository}"));
 
-        public ICommand LaunchGroupCommand => new RelayCommand(() => Utilities.ShellExecute(StaticContent.RobloxGroupURL));
-
-        public ICommand LaunchHelpCommand => new RelayCommand(() => Utilities.ShellExecute(StaticContent.HelpURL));
+        public ICommand LaunchReleasesCommand => new RelayCommand(() => Utilities.ShellExecute($"https://github.com/{App.ProjectRepository}/releases"));
     }
 }

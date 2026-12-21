@@ -2,11 +2,13 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 using Wpf.Ui.Controls.Interfaces;
 using Wpf.Ui.Mvvm.Contracts;
 
+using Bloxstrap.Enums;
 using Bloxstrap.UI.ViewModels.Settings;
 
 namespace Bloxstrap.UI.Elements.Settings
@@ -16,26 +18,41 @@ namespace Bloxstrap.UI.Elements.Settings
     /// </summary>
     public partial class MainWindow : INavigationWindow
     {
+        private enum MainTab
+        {
+            Home,
+            Settings
+        }
+
         private Models.Persistable.WindowState _state => App.State.Prop.SettingsWindow;
 
         private readonly MainWindowViewModel _viewModel;
 
-        private bool _returnToLaunchMenu;
+        private MainTab _activeTab;
+        private bool _updatingTabs;
 
-        public MainWindow(bool showAlreadyRunningWarning)
+        public NextAction CloseAction = NextAction.Terminate;
+
+        public MainWindow(bool showAlreadyRunningWarning, bool startOnSettings = false)
         {
             _viewModel = new MainWindowViewModel();
+            _activeTab = startOnSettings ? MainTab.Settings : MainTab.Home;
 
             _viewModel.RequestSaveNoticeEvent += (_, _) => SettingsSavedSnackbar.Show();
             _viewModel.RequestCloseWindowEvent += (_, _) => Close();
             _viewModel.RequestBackEvent += (_, _) => BackToLaunchMenu();
             _viewModel.RequestReloadEvent += (_, _) => ReloadWindow();
+            _viewModel.LaunchMenu.CloseWindowRequest += HandleLaunchRequest;
 
             DataContext = _viewModel;
-            
+
             InitializeComponent();
 
-            App.Logger.WriteLine("MainWindow", "Initializing settings window");
+            App.Logger.WriteLine("MainWindow", "Initializing main window");
+
+            ShowTab(_activeTab);
+            UpdateLogo();
+            _ = _viewModel.LaunchMenu.LoadChangelogAsync();
 
             if (showAlreadyRunningWarning)
                 ShowAlreadyRunningSnackbar();
@@ -51,18 +68,82 @@ namespace Bloxstrap.UI.Elements.Settings
             if (_state.Top > SystemParameters.VirtualScreenHeight)
                 _state.Top = 0;
 
-            if (_state.Width > 0)
+            // Ignore sizes saved by older builds that are below the new
+            // standard window minimums, so the new default size is used.
+            bool hasSavedSize = _state.Width >= MinWidth && _state.Height >= MinHeight;
+
+            if (hasSavedSize)
+            {
                 this.Width = _state.Width;
-
-            if (_state.Height > 0)
                 this.Height = _state.Height;
+            }
 
-            if (_state.Left > 0 && _state.Top > 0)
+            if (hasSavedSize && _state.Left > 0 && _state.Top > 0)
             {
                 this.WindowStartupLocation = WindowStartupLocation.Manual;
                 this.Left = _state.Left;
                 this.Top = _state.Top;
             }
+        }
+
+        private void ShowTab(MainTab tab)
+        {
+            _activeTab = tab;
+
+            if (HomeView is not null)
+            {
+                HomeView.Visibility = tab == MainTab.Home ? Visibility.Visible : Visibility.Collapsed;
+                SettingsRoot.Visibility = tab == MainTab.Settings ? Visibility.Visible : Visibility.Collapsed;
+            }
+
+            if (HomeTabButton is not null && SettingsTabButton is not null)
+            {
+                _updatingTabs = true;
+                HomeTabButton.IsChecked = tab == MainTab.Home;
+                SettingsTabButton.IsChecked = tab == MainTab.Settings;
+                _updatingTabs = false;
+            }
+
+            if (tab == MainTab.Home)
+                UpdateLogo();
+        }
+
+        private void UpdateLogo()
+        {
+            string logoFilename = "WordmarkDark.png";
+
+            if (App.Settings.Prop.Theme.GetFinal() == Theme.Light)
+                logoFilename = "WordmarkLight.png";
+
+            Logo.Source = new BitmapImage(new Uri($"pack://application:,,,/Resources/{logoFilename}"));
+        }
+
+        private void HomeTab_Checked(object sender, RoutedEventArgs e)
+        {
+            if (_updatingTabs)
+                return;
+
+            ShowTab(MainTab.Home);
+        }
+
+        private void SettingsTab_Checked(object sender, RoutedEventArgs e)
+        {
+            if (_updatingTabs)
+                return;
+
+            ShowTab(MainTab.Settings);
+        }
+
+        private void HandleLaunchRequest(object? sender, NextAction action)
+        {
+            if (action == NextAction.LaunchSettings)
+            {
+                ShowTab(MainTab.Settings);
+                return;
+            }
+
+            CloseAction = action;
+            Close();
         }
 
         private async void ShowAlreadyRunningSnackbar()
@@ -82,9 +163,8 @@ namespace Bloxstrap.UI.Elements.Settings
             System.Windows.WindowState windowState = this.WindowState;
 
             // The XAML load reconnects the window events, so detach the
-            // current handlers first to avoid running them twice.
+            // current handler first to avoid running it twice.
             Closing -= WpfUiWindow_Closing;
-            Closed -= WpfUiWindow_Closed;
 
             // Named elements are registered in the window's name scope, so use
             // a fresh one to let the XAML be loaded again in the same window.
@@ -107,6 +187,9 @@ namespace Bloxstrap.UI.Elements.Settings
 
             // Re-apply the backdrop in case the Glass theme needs its transparent background.
             ApplyTheme();
+
+            ShowTab(_activeTab);
+            UpdateLogo();
 
             // Wait for the new navigation control to bind its frame before restoring the page.
             Dispatcher.BeginInvoke(new Action(() =>
@@ -134,11 +217,7 @@ namespace Bloxstrap.UI.Elements.Settings
 
         #endregion INavigationWindow methods
 
-        private void BackToLaunchMenu()
-        {
-            _returnToLaunchMenu = true;
-            Close();
-        }
+        private void BackToLaunchMenu() => ShowTab(MainTab.Home);
 
         private void WpfUiWindow_Closing(object sender, CancelEventArgs e)
         {
@@ -149,10 +228,10 @@ namespace Bloxstrap.UI.Elements.Settings
                 if (result != MessageBoxResult.Yes)
                 {
                     e.Cancel = true;
-                    _returnToLaunchMenu = false;
+                    CloseAction = NextAction.Terminate;
                 }
             }
-            
+
             _state.Width = this.Width;
             _state.Height = this.Height;
 
@@ -160,22 +239,6 @@ namespace Bloxstrap.UI.Elements.Settings
             _state.Left = this.Left;
 
             App.State.Save();
-        }
-
-        private void WpfUiWindow_Closed(object sender, EventArgs e)
-        {
-            if (_returnToLaunchMenu)
-            {
-                // Show the main launch menu again once the settings window has
-                // fully closed and the settings interlock has been released.
-                Dispatcher.BeginInvoke(new Action(() => LaunchHandler.LaunchMenu()), DispatcherPriority.Background);
-                return;
-            }
-
-            if (App.LaunchSettings.TestModeFlag.Active)
-                LaunchHandler.LaunchRoblox(LaunchMode.Player);
-            else
-                App.SoftTerminate();
         }
     }
 }

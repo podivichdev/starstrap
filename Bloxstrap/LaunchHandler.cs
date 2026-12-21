@@ -184,16 +184,23 @@ namespace Bloxstrap
             {
                 bool showAlreadyRunningWarning = Process.GetProcessesByName(App.ProjectName).Length > 1;
 
-                var window = new UI.Elements.Settings.MainWindow(showAlreadyRunningWarning);
+                var window = new UI.Elements.Settings.MainWindow(showAlreadyRunningWarning, startOnSettings: true);
 
                 // typically we'd use Show(), but we need to block to ensure IPL stays in scope
                 window.ShowDialog();
+
+                if (window.CloseAction != NextAction.Terminate)
+                    ProcessNextAction(window.CloseAction);
+                else if (App.LaunchSettings.TestModeFlag.Active)
+                    LaunchRoblox(LaunchMode.Player);
+                else
+                    App.SoftTerminate();
             }
             else
             {
                 App.Logger.WriteLine(LOG_IDENT, "Found an already existing menu window");
 
-                var process = Utilities.GetProcessesSafe().Where(x => x.MainWindowTitle == Strings.Menu_Title).FirstOrDefault();
+                var process = Utilities.GetProcessesSafe().Where(x => x.MainWindowTitle == "Starstrap").FirstOrDefault();
 
                 if (process is not null)
                     PInvoke.SetForegroundWindow((HWND)process.MainWindowHandle);
@@ -204,10 +211,10 @@ namespace Bloxstrap
 
         public static void LaunchMenu()
         {
-            var dialog = new LaunchMenuDialog();
-            dialog.ShowDialog();
+            var window = new UI.Elements.Settings.MainWindow(false, startOnSettings: false);
+            window.ShowDialog();
 
-            ProcessNextAction(dialog.CloseAction);
+            ProcessNextAction(window.CloseAction);
         }
 
         public static void LaunchRoblox(LaunchMode launchMode)

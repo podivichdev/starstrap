@@ -1413,6 +1413,9 @@ Defaulting to {1}.</value>
   <data name="Common.RobloxStudio" xml:space="preserve">
     <value>Roblox Studio</value>
   </data>
+  <data name="Common.Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
   <data name="Common.Settings" xml:space="preserve">
     <value>Settings</value>
   </data>
