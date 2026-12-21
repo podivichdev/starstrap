@@ -2,4 +2,6 @@
     <SolidColorBrush x:Key="NewTextEditorBackground" Color="#CC2D2D2D" />
     <SolidColorBrush x:Key="NewTextEditorForeground" Color="White" />
     <SolidColorBrush x:Key="NewTextEditorLink" Color="#3A9CEA" />
+    <!-- Let dialog footers show the glass backdrop instead of an opaque dark band. -->
+    <SolidColorBrush x:Key="SolidBackgroundFillColorSecondaryBrush" Color="Transparent" />
 </ResourceDictionary>
