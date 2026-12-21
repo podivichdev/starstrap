@@ -103,11 +103,11 @@ namespace Bloxstrap.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Icon similar to (Icon).
         /// </summary>
-        internal static System.Drawing.Icon IconBloxstrap
+        internal static System.Drawing.Icon IconStarstrap
         {
             get
             {
-                object obj = ResourceManager.GetObject("IconBloxstrap", resourceCulture);
+                object obj = ResourceManager.GetObject("IconStarstrap", resourceCulture);
                 return ((System.Drawing.Icon)(obj));
             }
         }
