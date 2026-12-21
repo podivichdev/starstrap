@@ -391,6 +391,13 @@ namespace Bloxstrap
                 Logger.WriteLine(LOG_IDENT, $"Web environment: {Settings.Prop.WebEnvironment}");
 
                 Locale.Set(Settings.Prop.Locale);
+                Locale.SetFont(Settings.Prop.Font);
+
+                if (Settings.Prop.Font != Locale.CurrentFontIdentifier)
+                {
+                    Settings.Prop.Font = Locale.CurrentFontIdentifier;
+                    Settings.Save();
+                }
 
                 if (!LaunchSettings.BypassUpdateCheck)
                     Installer.HandleUpgrade();

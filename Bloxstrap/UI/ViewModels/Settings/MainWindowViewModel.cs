@@ -13,11 +13,15 @@ namespace Bloxstrap.UI.ViewModels.Settings
         
         public ICommand CloseWindowCommand => new RelayCommand(CloseWindow);
 
+        public ICommand BackWindowCommand => new RelayCommand(BackWindow);
+
         public EventHandler? RequestSaveNoticeEvent;
         
         public EventHandler? RequestCloseWindowEvent;
 
-        public EventHandler? RequestLocaleChangeEvent;
+        public EventHandler? RequestBackEvent;
+
+        public EventHandler? RequestReloadEvent;
 
         public bool TestModeEnabled
         {
@@ -40,6 +44,8 @@ namespace Bloxstrap.UI.ViewModels.Settings
 
         private void CloseWindow() => RequestCloseWindowEvent?.Invoke(this, EventArgs.Empty);
 
+        private void BackWindow() => RequestBackEvent?.Invoke(this, EventArgs.Empty);
+
         private void SaveSettings()
         {
             const string LOG_IDENT = "MainWindowViewModel::SaveSettings";
@@ -48,11 +54,23 @@ namespace Bloxstrap.UI.ViewModels.Settings
             App.State.Save();
             App.FastFlags.Save();
 
+            bool reloadUi = false;
+
             if (Locale.CurrentIdentifier != App.Settings.Prop.Locale)
             {
                 Locale.Set(App.Settings.Prop.Locale);
-                RequestLocaleChangeEvent?.Invoke(this, EventArgs.Empty);
+                reloadUi = true;
             }
+
+            if (Locale.CurrentFontIdentifier != App.Settings.Prop.Font)
+            {
+                Locale.SetFont(App.Settings.Prop.Font);
+                App.Settings.Prop.Font = Locale.CurrentFontIdentifier;
+                reloadUi = true;
+            }
+
+            if (reloadUi)
+                RequestReloadEvent?.Invoke(this, EventArgs.Empty);
 
             foreach (var pair in App.PendingSettingTasks)
             {

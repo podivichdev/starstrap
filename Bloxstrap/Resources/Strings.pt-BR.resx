@@ -756,6 +756,12 @@ Selecionar 'Não' vai ignorar este aviso e prosseguir com a instalação.</value
   <data name="Dialog.LanguageSelector.Subtext" xml:space="preserve">
     <value>Escolha um idioma antes de prosseguir com a instalação.</value>
   </data>
+  <data name="Menu.Appearance.Font.Title" xml:space="preserve">
+    <value>Fonte</value>
+  </data>
+  <data name="Menu.Appearance.Font.Description" xml:space="preserve">
+    <value>Escolha a fonte usada pela interface.</value>
+  </data>
   <data name="Menu.Appearance.Language.Title" xml:space="preserve">
     <value>Idioma</value>
   </data>

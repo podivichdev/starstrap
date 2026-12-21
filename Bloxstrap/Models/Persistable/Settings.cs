@@ -16,6 +16,7 @@ namespace Bloxstrap.Models.Persistable
         public bool ConfirmLaunches { get; set; } = false;
         public bool UseProductionChannel { get; set; } = true;
         public string Locale { get; set; } = "nil";
+        public string Font { get; set; } = "Segoe UI";
         public bool UseFastFlagManager { get; set; } = true;
         public bool WPFSoftwareRender { get; set; } = false;
         public bool EnableAnalytics { get; set; } = true;

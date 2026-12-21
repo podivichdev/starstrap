@@ -20,13 +20,16 @@ namespace Bloxstrap.UI.Elements.Settings
 
         private readonly MainWindowViewModel _viewModel;
 
+        private bool _returnToLaunchMenu;
+
         public MainWindow(bool showAlreadyRunningWarning)
         {
             _viewModel = new MainWindowViewModel();
 
             _viewModel.RequestSaveNoticeEvent += (_, _) => SettingsSavedSnackbar.Show();
             _viewModel.RequestCloseWindowEvent += (_, _) => Close();
-            _viewModel.RequestLocaleChangeEvent += (_, _) => ReloadWindow();
+            _viewModel.RequestBackEvent += (_, _) => BackToLaunchMenu();
+            _viewModel.RequestReloadEvent += (_, _) => ReloadWindow();
 
             DataContext = _viewModel;
             
@@ -100,8 +103,7 @@ namespace Bloxstrap.UI.Elements.Settings
 
             FlowDirection = Locale.RightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
 
-            if (Locale.CurrentCulture.Name.StartsWith("th"))
-                FontFamily = new System.Windows.Media.FontFamily(new Uri("pack://application:,,,/Resources/Fonts/"), "./#Noto Sans Thai");
+            Locale.ApplyFont(this);
 
             // Re-apply the backdrop in case the Glass theme needs its transparent background.
             ApplyTheme();
@@ -132,6 +134,12 @@ namespace Bloxstrap.UI.Elements.Settings
 
         #endregion INavigationWindow methods
 
+        private void BackToLaunchMenu()
+        {
+            _returnToLaunchMenu = true;
+            Close();
+        }
+
         private void WpfUiWindow_Closing(object sender, CancelEventArgs e)
         {
             if (App.FastFlags.Changed || App.PendingSettingTasks.Any())
@@ -139,7 +147,10 @@ namespace Bloxstrap.UI.Elements.Settings
                 var result = Frontend.ShowMessageBox(Strings.Menu_UnsavedChanges, MessageBoxImage.Warning, MessageBoxButton.YesNo);
 
                 if (result != MessageBoxResult.Yes)
+                {
                     e.Cancel = true;
+                    _returnToLaunchMenu = false;
+                }
             }
             
             _state.Width = this.Width;
@@ -153,6 +164,14 @@ namespace Bloxstrap.UI.Elements.Settings
 
         private void WpfUiWindow_Closed(object sender, EventArgs e)
         {
+            if (_returnToLaunchMenu)
+            {
+                // Show the main launch menu again once the settings window has
+                // fully closed and the settings interlock has been released.
+                Dispatcher.BeginInvoke(new Action(() => LaunchHandler.LaunchMenu()), DispatcherPriority.Background);
+                return;
+            }
+
             if (App.LaunchSettings.TestModeFlag.Active)
                 LaunchHandler.LaunchRoblox(LaunchMode.Player);
             else

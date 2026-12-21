@@ -10,7 +10,30 @@ namespace Bloxstrap
 
         public static bool RightToLeft { get; private set; } = false;
 
+        public const string DefaultFont = "Segoe UI";
+
+        public static string CurrentFontIdentifier { get; private set; } = DefaultFont;
+
         private static CultureInfo _systemCulture = CultureInfo.CurrentUICulture;
+
+        private static readonly System.Windows.Media.FontFamily _interFont = new(new Uri("pack://application:,,,/Resources/Fonts/"), "./#Inter");
+
+        private static readonly System.Windows.Media.FontFamily _rubikFont = new(new Uri("pack://application:,,,/Resources/Fonts/"), "./#Rubik Light");
+
+        private static readonly System.Windows.Media.FontFamily _thaiFont = new(new Uri("pack://application:,,,/Resources/Fonts/"), "./#Noto Sans Thai");
+
+        private static readonly System.Windows.Media.FontFamily _segoeUiFont = new("Segoe UI");
+
+        private static readonly System.Windows.Media.FontFamily _arialFont = new("Arial");
+
+        public static Dictionary<string, System.Windows.Media.FontFamily> SupportedFonts { get; } = new()
+        {
+            { "Segoe UI", _segoeUiFont },
+            { "Inter", _interFont },
+            { "Rubik", _rubikFont },
+            { "Noto Sans Thai", _thaiFont },
+            { "Arial", _arialFont }
+        };
 
         private static readonly List<string> _rtlLocales = new() { "ar", "he", "fa" };
 
@@ -117,6 +140,30 @@ namespace Bloxstrap
             RightToLeft = _rtlLocales.Any(CurrentCulture.Name.StartsWith);
         }
 
+        public static List<string> GetFonts() => SupportedFonts.Keys.ToList();
+
+        public static void SetFont(string? identifier)
+        {
+            if (identifier is null || !SupportedFonts.ContainsKey(identifier))
+                identifier = DefaultFont;
+
+            CurrentFontIdentifier = identifier;
+        }
+
+        public static void ApplyFont(Window window)
+        {
+            if (CurrentCulture.Name.StartsWith("th"))
+            {
+                window.FontFamily = _thaiFont;
+                return;
+            }
+
+            if (!SupportedFonts.TryGetValue(CurrentFontIdentifier, out var font))
+                font = _interFont;
+
+            window.FontFamily = font;
+        }
+
         public static void Initialize()
         {
             _systemCulture = CultureInfo.CurrentUICulture;
@@ -134,10 +181,8 @@ namespace Bloxstrap
                     if (window.ContextMenu is not null)
                         window.ContextMenu.FlowDirection = FlowDirection.RightToLeft;
                 }
-                else if (CurrentCulture.Name.StartsWith("th"))
-                {
-                    window.FontFamily = new System.Windows.Media.FontFamily(new Uri("pack://application:,,,/Resources/Fonts/"), "./#Noto Sans Thai");
-                }
+
+                ApplyFont(window);
 
 #if QA_BUILD
                 window.BorderBrush = System.Windows.Media.Brushes.Red;

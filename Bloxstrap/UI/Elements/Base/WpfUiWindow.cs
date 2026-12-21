@@ -18,6 +18,9 @@ namespace Bloxstrap.UI.Elements.Base
 
         public WpfUiWindow()
         {
+            // Segoe UI is the default UI font; Thai locale switches to Noto Sans Thai.
+            Locale.ApplyFont(this);
+
             // The acrylic backdrop is painted by DWM behind a normal window, so
             // AllowsTransparency stays disabled. A layered window would force
             // software rendering (slow dragging) and duplicate the cursor.

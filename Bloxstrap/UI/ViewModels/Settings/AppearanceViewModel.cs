@@ -84,6 +84,14 @@ namespace Bloxstrap.UI.ViewModels.Settings
             set => App.Settings.Prop.Locale = Locale.GetIdentifierFromName(value);
         }
 
+        public static List<string> Fonts => Locale.GetFonts();
+
+        public string SelectedFont
+        {
+            get => App.Settings.Prop.Font;
+            set => App.Settings.Prop.Font = value;
+        }
+
         public IEnumerable<BootstrapperStyle> Dialogs { get; } = BootstrapperStyleEx.Selections;
 
         public BootstrapperStyle Dialog

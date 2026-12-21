@@ -756,6 +756,12 @@ Selecting 'No' will ignore this warning and continue installation.</value>
   <data name="Dialog.LanguageSelector.Subtext" xml:space="preserve">
     <value>Choose a language before continuing with installation.</value>
   </data>
+  <data name="Menu.Appearance.Font.Title" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="Menu.Appearance.Font.Description" xml:space="preserve">
+    <value>Choose the font used by the interface.</value>
+  </data>
   <data name="Menu.Appearance.Language.Title" xml:space="preserve">
     <value>Language</value>
   </data>

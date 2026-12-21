@@ -2437,6 +2437,24 @@ namespace Bloxstrap.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Choose the font used by the interface..
+        /// </summary>
+        public static string Menu_Appearance_Font_Description {
+            get {
+                return ResourceManager.GetString("Menu.Appearance.Font.Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Font.
+        /// </summary>
+        public static string Menu_Appearance_Font_Title {
+            get {
+                return ResourceManager.GetString("Menu.Appearance.Font.Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to A relaunch is required for changes to take effect..
         /// </summary>
         public static string Menu_Appearance_Language_Description {
