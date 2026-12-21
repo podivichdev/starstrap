@@ -3607,6 +3607,60 @@ namespace Bloxstrap.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Check for updates.
+        /// </summary>
+        public static string Menu_Bloxstrap_CheckUpdates_Title {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.CheckUpdates.Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check if a newer version of Starstrap is available to download..
+        /// </summary>
+        public static string Menu_Bloxstrap_CheckUpdates_Description {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.CheckUpdates.Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check for updates.
+        /// </summary>
+        public static string Menu_Bloxstrap_CheckUpdates_Button {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.CheckUpdates.Button", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are already using the latest version of Starstrap (v{0})..
+        /// </summary>
+        public static string Menu_Bloxstrap_CheckUpdates_UpToDate {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.CheckUpdates.UpToDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A new version of Starstrap is available: {0} (you have v{1})..
+        /// </summary>
+        public static string Menu_Bloxstrap_CheckUpdates_Available {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.CheckUpdates.Available", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to check for updates. Check your internet connection and try again..
+        /// </summary>
+        public static string Menu_Bloxstrap_CheckUpdates_Failed {
+            get {
+                return ResourceManager.GetString("Menu.Bloxstrap.CheckUpdates.Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Uninstall Starstrap.
         /// </summary>
         public static string Menu_Bloxstrap_Uninstall_Title {

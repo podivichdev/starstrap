@@ -1080,6 +1080,26 @@ Por favor, exclua manualmente o arquivo Starstrap.exe do local de instalação o
   <data name="Menu.Bloxstrap.Description" xml:space="preserve">
     <value>Configure opções relacionadas ao comportamento do Starstrap.</value>
   </data>
+  <data name="Menu.Bloxstrap.CheckUpdates.Title" xml:space="preserve">
+    <value>Procurar atualizações</value>
+  </data>
+  <data name="Menu.Bloxstrap.CheckUpdates.Description" xml:space="preserve">
+    <value>Verifique se há uma versão mais recente do Starstrap disponível para download.</value>
+  </data>
+  <data name="Menu.Bloxstrap.CheckUpdates.Button" xml:space="preserve">
+    <value>Procurar atualizações</value>
+  </data>
+  <data name="Menu.Bloxstrap.CheckUpdates.UpToDate" xml:space="preserve">
+    <value>Você já está usando a versão mais recente do Starstrap (v{0}).</value>
+  </data>
+  <data name="Menu.Bloxstrap.CheckUpdates.Available" xml:space="preserve">
+    <value>Uma nova versão do Starstrap está disponível: {0} (você tem a v{1}).
+
+Deseja baixá-la agora?</value>
+  </data>
+  <data name="Menu.Bloxstrap.CheckUpdates.Failed" xml:space="preserve">
+    <value>Não foi possível procurar atualizações. Verifique sua conexão com a internet e tente novamente.</value>
+  </data>
   <data name="Menu.Bloxstrap.Uninstall.Title" xml:space="preserve">
     <value>Desinstalar Starstrap</value>
   </data>

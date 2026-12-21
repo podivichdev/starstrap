@@ -1067,6 +1067,26 @@ Please manually delete Starstrap.exe from the install location or try restarting
   <data name="Menu.Bloxstrap.Description" xml:space="preserve">
     <value>Configure options related to Starstrap's behaviour itself.</value>
   </data>
+  <data name="Menu.Bloxstrap.CheckUpdates.Title" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="Menu.Bloxstrap.CheckUpdates.Description" xml:space="preserve">
+    <value>Check if a newer version of Starstrap is available to download.</value>
+  </data>
+  <data name="Menu.Bloxstrap.CheckUpdates.Button" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="Menu.Bloxstrap.CheckUpdates.UpToDate" xml:space="preserve">
+    <value>You are already using the latest version of Starstrap (v{0}).</value>
+  </data>
+  <data name="Menu.Bloxstrap.CheckUpdates.Available" xml:space="preserve">
+    <value>A new version of Starstrap is available: {0} (you have v{1}).
+
+Do you want to download it now?</value>
+  </data>
+  <data name="Menu.Bloxstrap.CheckUpdates.Failed" xml:space="preserve">
+    <value>Unable to check for updates. Check your internet connection and try again.</value>
+  </data>
   <data name="Menu.Bloxstrap.Uninstall.Title" xml:space="preserve">
     <value>Uninstall Starstrap</value>
   </data>

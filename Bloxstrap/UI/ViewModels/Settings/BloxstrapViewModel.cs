@@ -34,9 +34,77 @@ namespace Bloxstrap.UI.ViewModels.Settings
 
         public bool ShouldExportLogs { get; set; } = true;
 
+        private bool _isCheckingForUpdates;
+
+        public bool IsNotCheckingForUpdates => !_isCheckingForUpdates;
+
         public ICommand ExportDataCommand => new RelayCommand(ExportData);
 
+        public ICommand CheckForUpdatesCommand => new RelayCommand(CheckForUpdates);
+
         public ICommand UninstallCommand => new RelayCommand(Uninstall);
+
+        private async void CheckForUpdates()
+        {
+            const string LOG_IDENT = "BloxstrapViewModel::CheckForUpdates";
+
+            if (_isCheckingForUpdates)
+                return;
+
+            _isCheckingForUpdates = true;
+            OnPropertyChanged(nameof(IsNotCheckingForUpdates));
+
+            try
+            {
+                App.Logger.WriteLine(LOG_IDENT, "Checking for updates...");
+
+                var releaseInfo = await App.GetLatestRelease();
+
+                if (releaseInfo is null)
+                {
+                    Frontend.ShowMessageBox(Strings.Menu_Bloxstrap_CheckUpdates_Failed, MessageBoxImage.Error);
+                    return;
+                }
+
+                var versionComparison = Utilities.CompareVersions(App.Version, releaseInfo.TagName);
+
+                if (versionComparison != VersionComparison.LessThan)
+                {
+                    Frontend.ShowMessageBox(
+                        String.Format(Strings.Menu_Bloxstrap_CheckUpdates_UpToDate, App.Version),
+                        MessageBoxImage.Information
+                    );
+                    return;
+                }
+
+                var result = Frontend.ShowMessageBox(
+                    String.Format(Strings.Menu_Bloxstrap_CheckUpdates_Available, releaseInfo.TagName, App.Version),
+                    MessageBoxImage.Information,
+                    MessageBoxButton.YesNo,
+                    MessageBoxResult.Yes
+                );
+
+                if (result != MessageBoxResult.Yes)
+                    return;
+
+                string downloadUrl = releaseInfo.Assets?.FirstOrDefault()?.BrowserDownloadUrl
+                    ?? $"https://github.com/{App.ProjectRepository}/releases/latest";
+
+                App.Logger.WriteLine(LOG_IDENT, $"Opening download page for {releaseInfo.TagName}");
+                Utilities.ShellExecute(downloadUrl);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, "Failed to check for updates");
+                App.Logger.WriteException(LOG_IDENT, ex);
+                Frontend.ShowMessageBox(Strings.Menu_Bloxstrap_CheckUpdates_Failed, MessageBoxImage.Error);
+            }
+            finally
+            {
+                _isCheckingForUpdates = false;
+                OnPropertyChanged(nameof(IsNotCheckingForUpdates));
+            }
+        }
 
         private void Uninstall()
         {

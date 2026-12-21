@@ -76,6 +76,12 @@
         </ui:CardExpander>
 
         <controls:OptionControl
+            Header="{x:Static resources:Strings.Menu_Bloxstrap_CheckUpdates_Title}"
+            Description="{x:Static resources:Strings.Menu_Bloxstrap_CheckUpdates_Description}">
+            <ui:Button MinWidth="100" Icon="ArrowSync24" Content="{x:Static resources:Strings.Menu_Bloxstrap_CheckUpdates_Button}" Command="{Binding CheckForUpdatesCommand}" IsEnabled="{Binding IsNotCheckingForUpdates, Mode=OneWay}" />
+        </controls:OptionControl>
+
+        <controls:OptionControl
             Header="{x:Static resources:Strings.Menu_Bloxstrap_Uninstall_Title}"
             Description="{x:Static resources:Strings.Menu_Bloxstrap_Uninstall_Description}">
             <ui:Button MinWidth="100" Icon="Delete28" Content="{x:Static resources:Strings.Uninstaller_Uninstall}" Appearance="Danger" Command="{Binding UninstallCommand}" />
