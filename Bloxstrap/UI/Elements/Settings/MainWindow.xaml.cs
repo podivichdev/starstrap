@@ -9,6 +9,7 @@ using Wpf.Ui.Controls.Interfaces;
 using Wpf.Ui.Mvvm.Contracts;
 
 using Bloxstrap.Enums;
+using Bloxstrap.UI.Elements.Base;
 using Bloxstrap.UI.ViewModels.Settings;
 
 namespace Bloxstrap.UI.Elements.Settings
@@ -112,7 +113,7 @@ namespace Bloxstrap.UI.Elements.Settings
         {
             string logoFilename = "WordmarkDark.png";
 
-            if (App.Settings.Prop.Theme.GetFinal() == Theme.Light)
+            if (WpfUiWindow.ActiveTheme.GetFinal() == Theme.Light)
                 logoFilename = "WordmarkLight.png";
 
             Logo.Source = new BitmapImage(new Uri($"pack://application:,,,/Resources/{logoFilename}"));
@@ -168,6 +169,9 @@ namespace Bloxstrap.UI.Elements.Settings
 
             // Named elements are registered in the window's name scope, so use
             // a fresh one to let the XAML be loaded again in the same window.
+            // Clear the window resources as well, otherwise the styles declared
+            // in the XAML are added again and collide with the existing keys.
+            Resources.Clear();
             NameScope.SetNameScope(this, new NameScope());
             Application.LoadComponent(this, new Uri("/Starstrap;component/ui/elements/settings/mainwindow.xaml", UriKind.Relative));
 
@@ -186,7 +190,7 @@ namespace Bloxstrap.UI.Elements.Settings
             Locale.ApplyFont(this);
 
             // Re-apply the backdrop in case the Glass theme needs its transparent background.
-            ApplyTheme();
+            ApplyTheme(App.Settings.Prop.Theme);
 
             ShowTab(_activeTab);
             UpdateLogo();

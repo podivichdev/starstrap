@@ -8,13 +8,23 @@ using Wpf.Ui.Mvvm.Services;
 
 using Bloxstrap.UI.Utility;
 
+using Theme = Bloxstrap.Enums.Theme;
+
 namespace Bloxstrap.UI.Elements.Base
 {
     public abstract class WpfUiWindow : UiWindow
     {
+        private static Theme? _activeTheme;
+
         private readonly IThemeService _themeService = new ThemeService();
         private bool _useGlass;
         private bool _glassApplied;
+
+        /// <summary>
+        /// Theme currently applied to the UI. Pending changes to the settings
+        /// only take effect when ApplyTheme is called with the new value.
+        /// </summary>
+        public static Theme ActiveTheme => _activeTheme ?? App.Settings.Prop.Theme;
 
         public WpfUiWindow()
         {
@@ -27,20 +37,24 @@ namespace Bloxstrap.UI.Elements.Base
             ApplyTheme();
         }
 
-        public void ApplyTheme()
+        public void ApplyTheme() => ApplyTheme(ActiveTheme);
+
+        public void ApplyTheme(Theme theme)
         {
             const int customThemeIndex = 2; // index for CustomTheme merged dictionary
 
-            var theme = App.Settings.Prop.Theme.GetFinal();
+            _activeTheme = theme;
 
-            _themeService.SetTheme(theme.IsDark() ? ThemeType.Dark : ThemeType.Light);
+            var finalTheme = theme.GetFinal();
+
+            _themeService.SetTheme(finalTheme.IsDark() ? ThemeType.Dark : ThemeType.Light);
             _themeService.SetSystemAccent();
 
             // there doesn't seem to be a way to query the name for merged dictionaries
-            var dict = new ResourceDictionary { Source = new Uri($"pack://application:,,,/UI/Style/{Enum.GetName(theme)}.xaml") };
+            var dict = new ResourceDictionary { Source = new Uri($"pack://application:,,,/UI/Style/{Enum.GetName(finalTheme)}.xaml") };
             Application.Current.Resources.MergedDictionaries[customThemeIndex] = dict;
 
-            _useGlass = theme == Enums.Theme.Glass;
+            _useGlass = finalTheme == Enums.Theme.Glass;
 
             if (new WindowInteropHelper(this).Handle != IntPtr.Zero)
                 UpdateBackdrop();

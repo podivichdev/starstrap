@@ -16,8 +16,6 @@ namespace Bloxstrap.UI.ViewModels.Settings
 {
     public class AppearanceViewModel : NotifyPropertyChangedViewModel
     {
-        private readonly Page _page;
-
         public ICommand PreviewBootstrapperCommand => new RelayCommand(PreviewBootstrapper);
         public ICommand BrowseCustomIconLocationCommand => new RelayCommand(BrowseCustomIconLocation);
 
@@ -56,8 +54,6 @@ namespace Bloxstrap.UI.ViewModels.Settings
 
         public AppearanceViewModel(Page page)
         {
-            _page = page;
-
             foreach (var entry in BootstrapperIconEx.Selections)
                 Icons.Add(new BootstrapperIconEntry { IconType = entry });
 
@@ -69,11 +65,7 @@ namespace Bloxstrap.UI.ViewModels.Settings
         public Theme Theme
         {
             get => App.Settings.Prop.Theme;
-            set
-            {
-                App.Settings.Prop.Theme = value;
-                ((MainWindow)Window.GetWindow(_page)!).ApplyTheme();
-            }
+            set => App.Settings.Prop.Theme = value;
         }
 
         public static List<string> Languages => Locale.GetLanguages();

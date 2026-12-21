@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Input;
 using Bloxstrap.UI.Elements.About;
+using Bloxstrap.UI.Elements.Base;
 using Bloxstrap.UI.ViewModels.Installer;
 using CommunityToolkit.Mvvm.Input;
 
@@ -71,6 +72,9 @@ namespace Bloxstrap.UI.ViewModels.Settings
                 App.Settings.Prop.Font = Locale.CurrentFontIdentifier;
                 reloadUi = true;
             }
+
+            if (WpfUiWindow.ActiveTheme != App.Settings.Prop.Theme)
+                reloadUi = true;
 
             if (reloadUi)
                 RequestReloadEvent?.Invoke(this, EventArgs.Empty);

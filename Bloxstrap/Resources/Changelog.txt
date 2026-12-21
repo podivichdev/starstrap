@@ -10,6 +10,7 @@ v1.0.1
 - language changes now apply when saving settings without reopening
 - added font selector in Appearance (Segoe UI default, Inter, Rubik, Noto Sans Thai, Arial)
 - font changes now apply when saving settings without reopening
+- theme changes now apply when saving settings without reopening
 - added Back button in Settings to return to the main launch menu
 - added Check for updates button in Settings above the uninstall option
 - About page: removed Discord button and Machine info, single timestamp line, contributors show podivichdev
