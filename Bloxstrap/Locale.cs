@@ -6,7 +6,11 @@ namespace Bloxstrap
     {
         public static CultureInfo CurrentCulture { get; private set; } = CultureInfo.InvariantCulture;
 
+        public static string CurrentIdentifier { get; private set; } = "nil";
+
         public static bool RightToLeft { get; private set; } = false;
+
+        private static CultureInfo _systemCulture = CultureInfo.CurrentUICulture;
 
         private static readonly List<string> _rtlLocales = new() { "ar", "he", "fa" };
 
@@ -86,6 +90,8 @@ namespace Bloxstrap
         {
             var languages = new List<string>();
             
+            SupportedLocales["nil"] = Strings.Common_SystemDefault;
+
             languages.AddRange(SupportedLocales.Values.Take(3));
             languages.AddRange(SupportedLocales.Values.Where(x => !languages.Contains(x)).OrderBy(x => x));
             languages[0] = Strings.Common_SystemDefault; // set again for any locale changes
@@ -99,22 +105,21 @@ namespace Bloxstrap
                 identifier = "nil";
 
             if (identifier == "nil")
-            {
-                CurrentCulture = Thread.CurrentThread.CurrentUICulture;
-            }
+                CurrentCulture = _systemCulture;
             else
-            {
                 CurrentCulture = new CultureInfo(identifier);
 
-                CultureInfo.DefaultThreadCurrentUICulture = CurrentCulture;
-                Thread.CurrentThread.CurrentUICulture = CurrentCulture;
-            }
+            CultureInfo.DefaultThreadCurrentUICulture = CurrentCulture;
+            Thread.CurrentThread.CurrentUICulture = CurrentCulture;
 
+            CurrentIdentifier = identifier;
+            SupportedLocales["nil"] = Strings.Common_SystemDefault;
             RightToLeft = _rtlLocales.Any(CurrentCulture.Name.StartsWith);
         }
 
         public static void Initialize()
         {
+            _systemCulture = CultureInfo.CurrentUICulture;
             Set("nil");
 
             // https://supportcenter.devexpress.com/ticket/details/t905790/is-there-a-way-to-set-right-to-left-mode-in-wpf-for-the-whole-application

@@ -1,6 +1,8 @@
 ﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Markup;
+using System.Windows.Threading;
 
 using Wpf.Ui.Controls.Interfaces;
 using Wpf.Ui.Mvvm.Contracts;
@@ -16,14 +18,17 @@ namespace Bloxstrap.UI.Elements.Settings
     {
         private Models.Persistable.WindowState _state => App.State.Prop.SettingsWindow;
 
+        private readonly MainWindowViewModel _viewModel;
+
         public MainWindow(bool showAlreadyRunningWarning)
         {
-            var viewModel = new MainWindowViewModel();
+            _viewModel = new MainWindowViewModel();
 
-            viewModel.RequestSaveNoticeEvent += (_, _) => SettingsSavedSnackbar.Show();
-            viewModel.RequestCloseWindowEvent += (_, _) => Close();
+            _viewModel.RequestSaveNoticeEvent += (_, _) => SettingsSavedSnackbar.Show();
+            _viewModel.RequestCloseWindowEvent += (_, _) => Close();
+            _viewModel.RequestLocaleChangeEvent += (_, _) => ReloadWindow();
 
-            DataContext = viewModel;
+            DataContext = _viewModel;
             
             InitializeComponent();
 
@@ -61,6 +66,54 @@ namespace Bloxstrap.UI.Elements.Settings
         {
             await Task.Delay(500); // wait for everything to finish loading
             AlreadyRunningSnackbar.Show();
+        }
+
+        private void ReloadWindow()
+        {
+            Type? pageType = RootFrame.Content?.GetType();
+            int pageIndex = RootNavigation.SelectedPageIndex;
+
+            var bounds = this.WindowState == System.Windows.WindowState.Normal
+                ? new Rect(Left, Top, Width, Height)
+                : RestoreBounds;
+            System.Windows.WindowState windowState = this.WindowState;
+
+            // The XAML load reconnects the window events, so detach the
+            // current handlers first to avoid running them twice.
+            Closing -= WpfUiWindow_Closing;
+            Closed -= WpfUiWindow_Closed;
+
+            // Named elements are registered in the window's name scope, so use
+            // a fresh one to let the XAML be loaded again in the same window.
+            NameScope.SetNameScope(this, new NameScope());
+            Application.LoadComponent(this, new Uri("/Starstrap;component/ui/elements/settings/mainwindow.xaml", UriKind.Relative));
+
+            DataContext = _viewModel;
+
+            // Loading the XAML resets the window geometry, so restore it.
+            this.WindowState = System.Windows.WindowState.Normal;
+            Left = bounds.Left;
+            Top = bounds.Top;
+            Width = bounds.Width;
+            Height = bounds.Height;
+            this.WindowState = windowState;
+
+            FlowDirection = Locale.RightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+
+            if (Locale.CurrentCulture.Name.StartsWith("th"))
+                FontFamily = new System.Windows.Media.FontFamily(new Uri("pack://application:,,,/Resources/Fonts/"), "./#Noto Sans Thai");
+
+            // Re-apply the backdrop in case the Glass theme needs its transparent background.
+            ApplyTheme();
+
+            // Wait for the new navigation control to bind its frame before restoring the page.
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (pageType is not null)
+                    RootNavigation.Navigate(pageType);
+                else if (pageIndex >= 0)
+                    RootNavigation.SelectedPageIndex = pageIndex;
+            }), DispatcherPriority.ContextIdle);
         }
 
         #region INavigationWindow methods

@@ -18,11 +18,9 @@ namespace Bloxstrap.UI.Elements.Base
 
         public WpfUiWindow()
         {
-            // Layered windows are required for the acrylic backdrop on Windows 10.
-            // The regular themes still paint an opaque background over it.
-            WindowStyle = WindowStyle.None;
-            AllowsTransparency = true;
-
+            // The acrylic backdrop is painted by DWM behind a normal window, so
+            // AllowsTransparency stays disabled. A layered window would force
+            // software rendering (slow dragging) and duplicate the cursor.
             ApplyTheme();
         }
 

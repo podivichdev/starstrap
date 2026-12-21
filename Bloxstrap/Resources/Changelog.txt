@@ -1,3 +1,9 @@
+v1.0.1
+- added Glass theme (Transparente in Portuguese) with blurred background
+- fixed slow window dragging and duplicated cursor with Glass theme
+- language changes now apply when saving settings without reopening
+- About page: removed Discord button and Machine info, single timestamp line, contributors show podivichdev
+
 v1.0.0
 - initial release of starstrap
 - always uses the roblox production channel

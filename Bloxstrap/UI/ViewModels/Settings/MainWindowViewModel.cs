@@ -17,6 +17,8 @@ namespace Bloxstrap.UI.ViewModels.Settings
         
         public EventHandler? RequestCloseWindowEvent;
 
+        public EventHandler? RequestLocaleChangeEvent;
+
         public bool TestModeEnabled
         {
             get => App.LaunchSettings.TestModeFlag.Active;
@@ -45,6 +47,12 @@ namespace Bloxstrap.UI.ViewModels.Settings
             App.Settings.Save();
             App.State.Save();
             App.FastFlags.Save();
+
+            if (Locale.CurrentIdentifier != App.Settings.Prop.Locale)
+            {
+                Locale.Set(App.Settings.Prop.Locale);
+                RequestLocaleChangeEvent?.Invoke(this, EventArgs.Empty);
+            }
 
             foreach (var pair in App.PendingSettingTasks)
             {
