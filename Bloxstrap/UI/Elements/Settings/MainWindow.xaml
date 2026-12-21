@@ -49,6 +49,18 @@
             </Setter>
         </Style>
 
+        <Style x:Key="SaveButtonStyle" TargetType="{x:Type ui:Button}">
+            <Setter Property="Background" Value="#CC2B2B2B" />
+            <Setter Property="BorderBrush" Value="#4A4A4A" />
+            <Setter Property="Foreground" Value="#D4D4D4" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Border.CornerRadius" Value="21" />
+            <Setter Property="MinHeight" Value="42" />
+            <Setter Property="Padding" Value="20,9" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+
         <Style x:Key="LaunchButtonStyle" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource DefaultUiButtonStyle}">
             <Setter Property="Background" Value="#CC2B2B2B" />
             <Setter Property="BorderBrush" Value="#4A4A4A" />
@@ -260,6 +272,12 @@
                     </ui:NavigationFluent.Items>
                     <ui:NavigationFluent.Footer>
                         <ui:NavigationItem Content="Starstrap" PageType="{x:Type pages:BloxstrapPage}" Icon="Settings24" Tag="shortcuts" />
+                        <ui:NavigationItem>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <ui:ToggleSwitch IsChecked="{Binding TestModeEnabled, Mode=TwoWay}" />
+                                <TextBlock Padding="4,0,0,0" Text="{x:Static resources:Strings.Menu_TestMode}" VerticalAlignment="Center" FontSize="14" />
+                            </StackPanel>
+                        </ui:NavigationItem>
                         <ui:NavigationItem Content="{x:Static resources:Strings.Menu_About_Title}" Icon="QuestionCircle48" Margin="0,0,0,12" Command="{Binding OpenAboutCommand, Mode=OneTime}" />
                     </ui:NavigationFluent.Footer>
                 </ui:NavigationFluent>
@@ -282,29 +300,14 @@
                     <ItemsPanelTemplate>
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                         </Grid>
                     </ItemsPanelTemplate>
                 </StatusBar.ItemsPanel>
-                <StatusBarItem Grid.Column="0">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <ui:ToggleSwitch IsChecked="{Binding TestModeEnabled, Mode=TwoWay}" />
-                        <TextBlock Padding="12,0,0,0" Text="{x:Static resources:Strings.Menu_TestMode}" VerticalAlignment="Center" FontSize="14" />
-                    </StackPanel>
-                </StatusBarItem>
-                <StatusBarItem Grid.Column="2" Padding="0,0,4,0">
-                    <ui:Button Content="{x:Static resources:Strings.Common_Navigation_Back}" Command="{Binding BackWindowCommand, Mode=OneWay}" />
-                </StatusBarItem>
-                <StatusBarItem Grid.Column="3" Padding="4,0,4,0">
-                    <ui:Button Content="{x:Static resources:Strings.Menu_Save}" Appearance="Primary" Command="{Binding SaveSettingsCommand, Mode=OneWay}" />
-                </StatusBarItem>
-                <StatusBarItem Grid.Column="4" Padding="4,0,0,0">
-                    <ui:Button Content="{x:Static resources:Strings.Common_Close}" Command="{Binding CloseWindowCommand, Mode=OneWay}" />
+                <StatusBarItem Grid.Column="0" Width="auto">
+                    <ui:Button Content="{x:Static resources:Strings.Menu_Save}" Command="{Binding SaveSettingsCommand, Mode=OneWay}" Style="{StaticResource SaveButtonStyle}" />
                 </StatusBarItem>
             </StatusBar>
         </Grid>
