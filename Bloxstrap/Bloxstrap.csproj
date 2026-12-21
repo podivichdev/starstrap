@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>True</UseWindowsForms>
-    <ApplicationIcon>App.ico</ApplicationIcon>
+    <ApplicationIcon>Resources\IconBloxstrap.ico</ApplicationIcon>
     <Version>1.0.1</Version>
     <FileVersion>1.0.1.0</FileVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
