@@ -108,11 +108,36 @@ namespace Bloxstrap.UI.ViewModels.Settings
                 if (result != MessageBoxResult.Yes)
                     return;
 
-                string downloadUrl = releaseInfo.Assets?.FirstOrDefault()?.BrowserDownloadUrl
-                    ?? $"https://github.com/{App.ProjectRepository}/releases/latest";
+                if (releaseInfo.Assets is null || releaseInfo.Assets.Count == 0)
+                {
+                    Frontend.ShowMessageBox(Strings.Menu_Bloxstrap_CheckUpdates_Failed, MessageBoxImage.Error);
+                    return;
+                }
 
-                App.Logger.WriteLine(LOG_IDENT, $"Opening download page for {releaseInfo.TagName}");
-                Utilities.ShellExecute(downloadUrl);
+                string downloadLocation;
+
+                try
+                {
+                    downloadLocation = await App.DownloadUpdate(releaseInfo);
+                }
+                catch (Exception ex)
+                {
+                    App.Logger.WriteLine(LOG_IDENT, $"Failed to download {releaseInfo.TagName}");
+                    App.Logger.WriteException(LOG_IDENT, ex);
+
+                    Frontend.ShowMessageBox(
+                        String.Format(Strings.Bootstrapper_AutoUpdateFailed, releaseInfo.TagName),
+                        MessageBoxImage.Error
+                    );
+                    return;
+                }
+
+                App.Logger.WriteLine(LOG_IDENT, $"Update {releaseInfo.TagName} downloaded, starting updater");
+
+                App.StartUpdater(downloadLocation, releaseInfo.TagName, App.LaunchSettings.RobloxLaunchMode);
+
+                // Release the running executable so the updater can replace it.
+                App.Terminate();
             }
             catch (Exception ex)
             {

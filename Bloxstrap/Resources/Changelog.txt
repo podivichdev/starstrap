@@ -1,3 +1,7 @@
+v1.0.5
+- Check for updates now downloads and installs the new version automatically after confirmation
+- the updater replaces the installed executable and reopens Starstrap
+
 v1.0.4
 - settings footer now has only a compact Save button with a confirmation animation
 - removed Back and Close buttons from Settings

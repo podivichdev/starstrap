@@ -184,6 +184,72 @@ namespace Bloxstrap
             return null;
         }
 
+        public static async Task<string> DownloadUpdate(GithubRelease releaseInfo)
+        {
+            const string LOG_IDENT = "App::DownloadUpdate";
+
+            var asset = releaseInfo.Assets![0];
+
+            string downloadLocation = Path.Combine(Paths.TempUpdates, asset.Name);
+
+            Directory.CreateDirectory(Paths.TempUpdates);
+
+            Logger.WriteLine(LOG_IDENT, $"Downloading {releaseInfo.TagName}...");
+
+            if (!File.Exists(downloadLocation))
+            {
+                string partialLocation = downloadLocation + ".part";
+
+                try
+                {
+                    var response = await HttpClient.GetAsync(asset.BrowserDownloadUrl);
+                    response.EnsureSuccessStatusCode();
+
+                    await using (var fileStream = new FileStream(partialLocation, FileMode.Create, FileAccess.Write))
+                        await response.Content.CopyToAsync(fileStream);
+
+                    File.Move(partialLocation, downloadLocation, true);
+                }
+                catch
+                {
+                    if (File.Exists(partialLocation))
+                        File.Delete(partialLocation);
+
+                    throw;
+                }
+            }
+
+            return downloadLocation;
+        }
+
+        public static void StartUpdater(string downloadLocation, string version, LaunchMode launchMode)
+        {
+            const string LOG_IDENT = "App::StartUpdater";
+
+            Logger.WriteLine(LOG_IDENT, $"Starting {version}...");
+
+            ProcessStartInfo startInfo = new()
+            {
+                FileName = downloadLocation,
+            };
+
+            startInfo.ArgumentList.Add("-upgrade");
+
+            foreach (string arg in LaunchSettings.Args)
+                startInfo.ArgumentList.Add(arg);
+
+            if (launchMode == LaunchMode.Player && !startInfo.ArgumentList.Contains("-player"))
+                startInfo.ArgumentList.Add("-player");
+            else if (launchMode == LaunchMode.Studio && !startInfo.ArgumentList.Contains("-studio"))
+                startInfo.ArgumentList.Add("-studio");
+
+            Settings.Save();
+
+            new InterProcessLock("AutoUpdater");
+
+            Process.Start(startInfo);
+        }
+
         public static async void SendStat(string key, string value)
         {
             if (!Settings.Prop.EnableAnalytics)
