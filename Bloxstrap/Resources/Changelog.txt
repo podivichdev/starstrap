@@ -1,3 +1,7 @@
+v1.0.2
+- version bumped to v1.0.2
+- includes all improvements and fixes from v1.0.1
+
 v1.0.1
 - merged the launch menu and settings into a single window with Home and Settings tabs at the top
 - redesigned the Home screen for the larger window with launch cards and changelog panel
