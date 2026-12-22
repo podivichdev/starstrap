@@ -1,5 +1,4 @@
-﻿using System.Windows;
-using System.Windows.Input;
+﻿using System.Windows.Input;
 using Bloxstrap.UI.Elements.About;
 using Bloxstrap.UI.Elements.Base;
 using Bloxstrap.UI.ViewModels.Installer;
@@ -26,23 +25,6 @@ namespace Bloxstrap.UI.ViewModels.Settings
         public EventHandler? RequestBackEvent;
 
         public EventHandler? RequestReloadEvent;
-
-        public bool TestModeEnabled
-        {
-            get => App.LaunchSettings.TestModeFlag.Active;
-            set
-            {
-                if (value)
-                {
-                    var result = Frontend.ShowMessageBox(Strings.Menu_TestMode_Prompt, MessageBoxImage.Information, MessageBoxButton.YesNo);
-
-                    if (result != MessageBoxResult.Yes)
-                        return;
-                }
-
-                App.LaunchSettings.TestModeFlag.Active = value;
-            }
-        }
 
         private void OpenAbout() => new MainWindow().ShowDialog();
 

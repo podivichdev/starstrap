@@ -2,6 +2,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
@@ -151,6 +153,33 @@ namespace Bloxstrap.UI.Elements.Settings
         {
             await Task.Delay(500); // wait for everything to finish loading
             AlreadyRunningSnackbar.Show();
+        }
+
+        private void SaveButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (SaveButton.Template.FindName("ButtonRoot", SaveButton) is FrameworkElement root)
+            {
+                var scale = new ScaleTransform(1, 1);
+                root.RenderTransform = scale;
+
+                var bounce = new DoubleAnimationUsingKeyFrames();
+                bounce.KeyFrames.Add(new EasingDoubleKeyFrame(0.93, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(70)), new QuadraticEase { EasingMode = EasingMode.EaseOut }));
+                bounce.KeyFrames.Add(new EasingDoubleKeyFrame(1.03, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(160)), new QuadraticEase { EasingMode = EasingMode.EaseOut }));
+                bounce.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(280)), new QuadraticEase { EasingMode = EasingMode.EaseInOut }));
+
+                scale.BeginAnimation(ScaleTransform.ScaleXProperty, bounce);
+                scale.BeginAnimation(ScaleTransform.ScaleYProperty, bounce.Clone());
+            }
+
+            if (SaveButton.Template.FindName("ConfirmBorder", SaveButton) is Border confirmBorder)
+            {
+                var flash = new DoubleAnimationUsingKeyFrames();
+                flash.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(90)), new QuadraticEase { EasingMode = EasingMode.EaseOut }));
+                flash.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(360))));
+                flash.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(620)), new QuadraticEase { EasingMode = EasingMode.EaseIn }));
+
+                confirmBorder.BeginAnimation(OpacityProperty, flash);
+            }
         }
 
         private void ReloadWindow()

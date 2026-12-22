@@ -22,6 +22,27 @@ namespace Bloxstrap.UI.ViewModels.Settings
             set => App.Settings.Prop.EnableAnalytics = value;
         }
 
+        public bool TestModeEnabled
+        {
+            get => App.LaunchSettings.TestModeFlag.Active;
+            set
+            {
+                if (value)
+                {
+                    var result = Frontend.ShowMessageBox(Strings.Menu_TestMode_Prompt, MessageBoxImage.Information, MessageBoxButton.YesNo);
+
+                    if (result != MessageBoxResult.Yes)
+                    {
+                        OnPropertyChanged(nameof(TestModeEnabled));
+                        return;
+                    }
+                }
+
+                App.LaunchSettings.TestModeFlag.Active = value;
+                OnPropertyChanged(nameof(TestModeEnabled));
+            }
+        }
+
         public WebEnvironment WebEnvironment
         {
             get => App.Settings.Prop.WebEnvironment;

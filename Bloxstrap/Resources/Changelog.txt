@@ -1,3 +1,8 @@
+v1.0.4
+- settings footer now has only a compact Save button with a confirmation animation
+- removed Back and Close buttons from Settings
+- moved Test mode toggle to the Starstrap tab above Check for updates
+
 v1.0.3
 - fixed crash when changing the theme and pressing Save
 - theme changes now apply immediately without restarting the app

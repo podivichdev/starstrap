@@ -76,6 +76,11 @@
         </ui:CardExpander>
 
         <controls:OptionControl
+            Header="{x:Static resources:Strings.Menu_TestMode}">
+            <ui:ToggleSwitch IsChecked="{Binding TestModeEnabled, Mode=TwoWay}" />
+        </controls:OptionControl>
+
+        <controls:OptionControl
             Header="{x:Static resources:Strings.Menu_Bloxstrap_CheckUpdates_Title}"
             Description="{x:Static resources:Strings.Menu_Bloxstrap_CheckUpdates_Description}">
             <ui:Button MinWidth="100" Icon="ArrowSync24" Content="{x:Static resources:Strings.Menu_Bloxstrap_CheckUpdates_Button}" Command="{Binding CheckForUpdatesCommand}" IsEnabled="{Binding IsNotCheckingForUpdates, Mode=OneWay}" />

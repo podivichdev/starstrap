@@ -49,16 +49,75 @@
             </Setter>
         </Style>
 
-        <Style x:Key="SaveButtonStyle" TargetType="{x:Type ui:Button}">
+        <Style x:Key="SaveButtonStyle" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource DefaultUiButtonStyle}">
             <Setter Property="Background" Value="#CC2B2B2B" />
             <Setter Property="BorderBrush" Value="#4A4A4A" />
             <Setter Property="Foreground" Value="#D4D4D4" />
+            <Setter Property="MouseOverBackground" Value="#CC3A3A3A" />
+            <Setter Property="MouseOverBorderBrush" Value="#666666" />
+            <Setter Property="PressedBackground" Value="#CC222222" />
+            <Setter Property="PressedBorderBrush" Value="#555555" />
+            <Setter Property="PressedForeground" Value="#BDBDBD" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Border.CornerRadius" Value="21" />
-            <Setter Property="MinHeight" Value="42" />
-            <Setter Property="Padding" Value="20,9" />
-            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Border.CornerRadius" Value="10" />
+            <Setter Property="MinWidth" Value="96" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="16,6" />
+            <Setter Property="FontSize" Value="14" />
             <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ui:Button}">
+                        <Grid x:Name="ButtonRoot" RenderTransformOrigin="0.5,0.5">
+                            <Border
+                                x:Name="ContentBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding Border.CornerRadius}"
+                                Padding="{TemplateBinding Padding}">
+                                <ContentPresenter
+                                    x:Name="ContentPresenter"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Content="{TemplateBinding Content}"
+                                    TextElement.Foreground="{TemplateBinding Foreground}" />
+                            </Border>
+                            <Border
+                                x:Name="ConfirmBorder"
+                                Background="#3322C55E"
+                                BorderBrush="#34D399"
+                                BorderThickness="2"
+                                CornerRadius="{TemplateBinding Border.CornerRadius}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                    <Condition Property="IsPressed" Value="False" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="ContentBorder" Property="Background" Value="{Binding MouseOverBackground, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{Binding MouseOverBorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </MultiTrigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ContentBorder" Property="Background" Value="{Binding PressedBackground, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{Binding PressedBorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{Binding PressedForeground, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlFillColorDisabledBrush}" />
+                                <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                                <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style x:Key="LaunchButtonStyle" TargetType="{x:Type ui:Button}" BasedOn="{StaticResource DefaultUiButtonStyle}">
@@ -286,7 +345,7 @@
                 </Grid>
             </Grid>
 
-            <StatusBar x:Name="RootStatusBar" Grid.Row="1" Padding="14,10" BorderThickness="0,1,0,0">
+            <StatusBar x:Name="RootStatusBar" Grid.Row="1" Padding="14,12" BorderThickness="0,1,0,0">
                 <StatusBar.Background>
                     <SolidColorBrush Color="{ui:ThemeResource ApplicationBackgroundColor}" Opacity="0" />
                 </StatusBar.Background>
@@ -294,29 +353,14 @@
                     <ItemsPanelTemplate>
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                         </Grid>
                     </ItemsPanelTemplate>
                 </StatusBar.ItemsPanel>
-                <StatusBarItem Grid.Column="0">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <ui:ToggleSwitch IsChecked="{Binding TestModeEnabled, Mode=TwoWay}" />
-                        <TextBlock Padding="12,0,0,0" Text="{x:Static resources:Strings.Menu_TestMode}" VerticalAlignment="Center" FontSize="14" />
-                    </StackPanel>
-                </StatusBarItem>
-                <StatusBarItem Grid.Column="2" Padding="0,0,4,0">
-                    <ui:Button Content="{x:Static resources:Strings.Common_Navigation_Back}" Command="{Binding BackWindowCommand, Mode=OneWay}" />
-                </StatusBarItem>
-                <StatusBarItem Grid.Column="3" Padding="4,0,4,0">
-                    <ui:Button Content="{x:Static resources:Strings.Menu_Save}" Appearance="Primary" Command="{Binding SaveSettingsCommand, Mode=OneWay}" />
-                </StatusBarItem>
-                <StatusBarItem Grid.Column="4" Padding="4,0,0,0">
-                    <ui:Button Content="{x:Static resources:Strings.Common_Close}" Command="{Binding CloseWindowCommand, Mode=OneWay}" />
+                <StatusBarItem Grid.Column="1">
+                    <ui:Button x:Name="SaveButton" Content="{x:Static resources:Strings.Menu_Save}" Style="{StaticResource SaveButtonStyle}" Command="{Binding SaveSettingsCommand, Mode=OneWay}" Click="SaveButton_Click" />
                 </StatusBarItem>
             </StatusBar>
         </Grid>
