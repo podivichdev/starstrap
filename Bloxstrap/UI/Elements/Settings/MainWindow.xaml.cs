@@ -169,9 +169,10 @@ namespace Bloxstrap.UI.Elements.Settings
 
             // Named elements are registered in the window's name scope, so use
             // a fresh one to let the XAML be loaded again in the same window.
-            // Clear the window resources as well, otherwise the styles declared
-            // in the XAML are added again and collide with the existing keys.
-            Resources.Clear();
+            // Replace the resource dictionary instead of clearing it: a cleared
+            // dictionary still has its DeferrableContent initialized and loading
+            // the XAML again throws "ResourceDictionary cannot be initialized again".
+            Resources = new ResourceDictionary();
             NameScope.SetNameScope(this, new NameScope());
             Application.LoadComponent(this, new Uri("/Starstrap;component/ui/elements/settings/mainwindow.xaml", UriKind.Relative));
 

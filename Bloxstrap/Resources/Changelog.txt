@@ -1,3 +1,7 @@
+v1.0.3
+- fixed crash when changing the theme and pressing Save
+- theme changes now apply immediately without restarting the app
+
 v1.0.2
 - version bumped to v1.0.2
 - includes all improvements and fixes from v1.0.1
