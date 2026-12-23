@@ -724,14 +724,14 @@ namespace Bloxstrap
                 }
 #pragma warning restore CS0162 // Unreachable code detected
             }
-            else
-            {
-                Frontend.ShowMessageBox(
-                    string.Format(Strings.InstallChecker_Updated, currentVer),
-                    MessageBoxImage.Information,
-                    MessageBoxButton.OK
-                );
-            }
+
+            App.Logger.WriteLine(LOG_IDENT, $"Successfully updated to v{currentVer}");
+
+            Frontend.ShowMessageBox(
+                string.Format(Strings.InstallChecker_Updated, currentVer),
+                MessageBoxImage.Information,
+                MessageBoxButton.OK
+            );
         }
     }
 }

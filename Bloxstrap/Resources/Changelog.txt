@@ -1,6 +1,7 @@
 v1.0.6
 - removed analytics and diagnostic data options from Settings and installer
 - removed telemetry and diagnostic data sending code
+- show a success message after Starstrap updates and reopens
 
 v1.0.5
 - Check for updates now downloads and installs the new version automatically after confirmation
