@@ -19,11 +19,9 @@ namespace Bloxstrap.Models.Persistable
         public string Font { get; set; } = "Segoe UI";
         public bool UseFastFlagManager { get; set; } = true;
         public bool WPFSoftwareRender { get; set; } = false;
-        public bool EnableAnalytics { get; set; } = true;
         public bool BackgroundUpdatesEnabled { get; set; } = false;
         public bool DebugDisableVersionPackageCleanup { get; set; } = false;
         public string? SelectedCustomTheme { get; set; } = null;
-        public WebEnvironment WebEnvironment { get; set; } = WebEnvironment.Production;
         public bool ShowNewsfeed { get; set; } = true;
 
         // integration configuration
